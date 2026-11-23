@@ -67,7 +67,8 @@ class Handler(BaseHTTPRequestHandler):
                 enable_thinking=False)
             inputs = tok(text, return_tensors='pt').to(model.device)
             t0 = time.perf_counter()
-            with LOCK, torch.no_grad():
+            # 单 token 决策前向：bf16 权重只读，多线程并发安全（无 KV cache 写）
+            with torch.no_grad():
                 # 受限单 token 决策：一次前向取末位 logits，比 generate 更快更准
                 out_len = inputs['input_ids'].shape[1]
                 logits = model(**inputs).logits[0, -1]  # 下一 token 分布
@@ -116,8 +117,11 @@ def main():
     print('加载模型 %s ...' % args.model, flush=True)
     t0 = time.perf_counter()
     tok = AutoTokenizer.from_pretrained(args.model)
+    # 显式单卡加载：device_map='auto' 在小显存机上是先 CPU/meta 再搬运，
+    # 会导致推理留在 CPU（21s/步）。4B bf16 共 8.7G，单卡直接放。
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, dtype=torch.bfloat16, device_map='auto')
+        args.model, dtype=torch.bfloat16)
+    model = model.to('cuda')
     model.eval()
     print('模型加载 %.1fs, 监听 :%d' % (time.perf_counter() - t0, args.port), flush=True)
     ThreadingHTTPServer(('0.0.0.0', args.port), Handler).serve_forever()

@@ -24,6 +24,21 @@ import sys
 import urllib.request
 from pathlib import Path
 
+try:
+    import fcntl
+
+    def _locked_write(f, text):
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            f.write(text)
+            f.flush()
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+except ImportError:  # Windows 单机不需要跨进程锁
+    def _locked_write(f, text):
+        f.write(text)
+        f.flush()
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DEPS = ROOT / '.python-deps'
@@ -74,9 +89,10 @@ def shanten(tiles):
 
 
 class Game:
-    def __init__(self, rng, policies):
+    def __init__(self, rng, policies, events=None):
         self.rng = rng
         self.policies = policies          # 每座位一个 policy
+        self.events = events              # list，桌面模拟用逐步事件流
         self.wall = list(range(136))
         rng.shuffle(self.wall)
         self.hands = [sorted(self.wall.pop() for _ in range(13)) for _ in range(4)]
@@ -101,6 +117,14 @@ class Game:
                 s[t // 4] += 1
         return s
 
+    def decision_counts(self, p):
+        s = self.visible_counts()
+        for t in self.hands[p]:
+            s[t // 4] += 1
+        if self.drawn is not None:
+            s[self.drawn // 4] += 1
+        return s
+
     def all_counts(self):
         s = self.visible_counts()
         for h in self.hands:
@@ -121,6 +145,21 @@ class Game:
             return None
         return resp
 
+    # ---------- 事件流 ----------
+    def snapshot(self):
+        return {'hands': [[kind_to_code(kind_of(t)) for t in h] for h in self.hands],
+                'rivers': [[kind_to_code(kind_of(t)) for t in r] for r in self.rivers],
+                'riichi': [x is not None for x in self.riichi],
+                'scores': self.scores,
+                'drawn': (kind_to_code(kind_of(self.drawn)) if self.drawn is not None else None)}
+
+    def emit(self, ev):
+        if self.events is not None:
+            ev.update(turn=self.turn_count, seat=self.turn,
+                      wall=len(self.wall), dora=kind_to_code(kind_of(self.indicator)),
+                      sticks=self.stick_pool, **self.snapshot())
+            self.events.append(ev)
+
     # ---------- 流程 ----------
     def play(self):
         p = 0
@@ -132,14 +171,17 @@ class Game:
             self.turn = p
             self.turn_count += 1
             t = self.drawn
+            self.emit({'t': 'draw', 'tile': kind_to_code(kind_of(t))})
             if Agari.is_agari(counts34(self.hands[p] + [t])):
                 resp = self.value_hand(p, t, tsumo=True)
                 if resp is not None:
+                    self.emit({'t': 'tsumo', 'winner': p, 'han': resp.han, 'fu': resp.fu})
                     self._win_tsumo(p, t, resp)
                     break
             action = ('discard', t) if self.riichi[p] is not None \
                 else self.policies[p].decide(self, p, sorted(self.hands[p] + [t]))
             kind, tile = action
+            tsumogiri = (tile == self.drawn)
             # 落子
             if tile != self.drawn:
                 self.hands[p].remove(tile)
@@ -147,6 +189,8 @@ class Game:
                 self.hands[p].sort()
             self.drawn = None
             self.rivers[p].append(tile)
+            self.emit({'t': 'discard', 'tile': kind_to_code(kind_of(tile)),
+                       'tsumogiri': tsumogiri})
             # 统一立直 wrapper（所有策略同规则）：打完后听牌、非振听、点数足够
             if (self.riichi[p] is None and self.scores[p] >= 1000 and self.wall
                     and shanten(self.hands[p]) == 0):
@@ -157,6 +201,7 @@ class Game:
                     self.riichi[p] = self.turn_count
                     self.scores[p] -= 1000
                     self.stick_pool += 1000
+                    self.emit({'t': 'riichi', 'waits': [kind_to_code(k) for k in waits]})
             # 荣和检查（逆时针，含立直家）
             winner = None
             for off in range(1, 4):
@@ -204,6 +249,9 @@ class Game:
         self.result = {'winner': p, 'tsumo': False, 'from': from_p,
                        'han': resp.han, 'fu': resp.fu,
                        'win_tile': kind_to_code(kind_of(tile))}
+        self.turn = p
+        self.emit({'t': 'ron', 'winner': p, 'from': from_p, 'han': resp.han,
+                   'fu': resp.fu, 'win_tile': kind_to_code(kind_of(tile))})
 
     def _end_draw(self):
         tp = [shanten(self.hands[p]) == 0 for p in range(4)]
@@ -214,6 +262,7 @@ class Game:
                 self.scores[p] += gain if tp[p] else -1000
         self.result = {'winner': None, 'tsumo': None, 'from': None,
                        'tenpai': tp}
+        self.emit({'t': 'exhaustive', 'tenpai': tp})
 
 
 # ---------- 内置策略 ----------
@@ -224,7 +273,7 @@ class RandomPolicy:
 
 class EffPolicy:
     def decide(self, game, p, hand14):
-        seen = game.all_counts()
+        seen = game.decision_counts(p)
         best = None
         for tile in sorted(set(hand14)):
             t = list(hand14)
@@ -246,9 +295,10 @@ class EffPolicy:
         return ('discard', best[1])
 
 
-def candidate_metas(game, hand14):
-    """按去重牌码构造候选 + 向听/进张核算（与生产 calc 语义一致）。"""
-    seen = game.all_counts()
+def candidate_metas(game, hand14, p):
+    """按去重牌码构造候选 + 向听/进张核算（与生产 calc 语义一致）。
+    seen 只含真实可见信息（自家手牌+牌河），两臂统一口径。"""
+    seen = game.decision_counts(p)
     codes = []
     for t in hand14:
         c = kind_to_code(kind_of(t))
@@ -289,7 +339,7 @@ class HttpPolicy:
         self.fallbacks = 0
 
     def decide(self, game, p, hand14):
-        metas = candidate_metas(game, hand14)
+        metas = candidate_metas(game, hand14, p)
         verified = [m['tile'] for m in metas]
         calculations = {'shanten': min(m['shanten'] for m in metas), 'candidates': metas}
         evidence = self.build_evidence(game, p, verified)
@@ -386,6 +436,8 @@ def main():
     arms = [make_policy(s) for s in (args.arm or ['random', 'eff'])]
     rng = random.Random(args.seed)
     fh = open(args.out, 'w', encoding='utf-8')
+    events_path = args.out + '.events.jsonl'
+    fe = open(events_path, 'w', encoding='utf-8')
     stats = [{'seat_hands': 0, 'wins': 0, 'tsumo': 0, 'ron': 0, 'dealins': 0,
               'net': 0, 'riichi': 0, 'places': []} for _ in arms]
 
@@ -396,7 +448,13 @@ def main():
             pols = [arms[(offset + (i % 2)) % 2] for i in range(4)]
         else:
             pols = [arms[(offset + i) % n] for i in range(4)]
-        res = Game(rng, pols).play()
+        events = []
+        res = Game(rng, pols, events=events).play()
+        seat_arm = [arms.index(p) if p in arms else -1 for p in pols]
+        for ev in events:
+            fe.write(json.dumps({'round': r, 'seat_arm': seat_arm,
+                                 **ev}, ensure_ascii=False) + '\n')
+        fe.flush()
         order = sorted(range(4), key=lambda x: -res['scores'][x])
         place = {p: order.index(p) + 1 for p in range(4)}
         for i, a in enumerate(arms):
@@ -418,14 +476,16 @@ def main():
                              'seat_arm': [arms.index(p) if p in arms else -1 for p in pols],
                              'res': res}, ensure_ascii=False) + '\n')
         fh.flush()
-        if (r + 1) % 4 == 0:
-            print('[%d/%d] ' % (r + 1, args.rounds) + ' | '.join(
-                'A%d 和%.1f%% 铳%.1f%% 净%+.0f' % (
-                    i, 100 * st['wins'] / max(1, st['seat_hands']),
-                    100 * st['dealins'] / max(1, st['seat_hands']),
-                    st['net'] / max(1, st['seat_hands']))
-                for i, st in enumerate(stats)), flush=True)
+        # 每局都打印累计快照，供外部实时读取可视化
+        print('[%d/%d] ' % (r + 1, args.rounds) + ' | '.join(
+            'A%d 和%.1f%% 铳%.1f%% 名%.2f 净%+.0f' % (
+                i, 100 * st2['wins'] / max(1, st2['seat_hands']),
+                100 * st2['dealins'] / max(1, st2['seat_hands']),
+                (sum(st2['places']) / len(st2['places'])) if st2['places'] else 0,
+                st2['net'] / max(1, st2['seat_hands']))
+            for i, st2 in enumerate(stats)), flush=True)
     fh.close()
+    fe.close()
 
     summary = []
     for i, st in enumerate(stats):
