@@ -1,0 +1,46 @@
+{
+  "version": "1.11.0",
+  "built_at": "2026-11-23T23:55:00+08:00",
+  "entry": "源码直跑（服务端部署版，未重打 exe；exe 重打待 self-play 胜率结论后并入首发版）",
+  "deployment": {
+    "arbiter_service": "mahjong-4b.service @ Spark 10.201.137.10:8180（systemd --user，enabled + Restart=always）",
+    "model": "Qwen3.5-4B 真人牌谱策略 LoRA（rank16/3000步/30000样本，merged bf16 8.7G，/home/user/mahjong_train/out-human-4b-sine/merged）",
+    "route": "Settings.jev_arbiter_url 默认指向 8180；不可达 1.5s 快速回落 strata Jev 主端点",
+    "train_server": "sine 10.201.173.0（2×RTX 4090D），产物 out-human-4b/merged，rsync 内网直达 Spark"
+  },
+  "changes": {
+    "arbiter": "Jev 模式裁决器由 strata qwen3.8-flash IQ3 换为真人牌谱微调 4B；候选生成与 prompt 链路（build_prompt/allowed_token_ids/logprobs）不变",
+    "fallback": "裁决器不可达自动回落原端点，分析不中断",
+    "tests": "jev 契约测试注入假裁决器端点，保持不连真实模型"
+  },
+  "new_in_this_version": [
+    "jev_human_policy_4b_arbiter",
+    "arbiter_endpoint_fallback",
+    "selfplay_engine_for_winrate",
+    "spark_systemd_persistence"
+  ],
+  "measured_accuracy_human_benchmark_300": {
+    "finetuned_4b_prod_http": "62.0%（186/300，立直 58.6%/早期 65.5%）",
+    "finetuned_4b_sine_native": "62.0%",
+    "finetuned_4b_spark_replica": "61.0%",
+    "jev_strata_baseline": "33.1%",
+    "base_4b_unfinetuned": "15.0%",
+    "leakage_check": "训练 30000 样本与基准 300 题 prompt 指纹 0 命中"
+  },
+  "measured_latency": {
+    "arbiter_stage_median_seconds": 0.29,
+    "previous_jev_strata_seconds": 1.24,
+    "note": "受限单 token + 局域网直连；裁决器与交叉验证训练共卡时约 1.4s"
+  },
+  "pending_validation": [
+    "self-play 真实对局胜率（sine 双路对战进行中：merged vs base）",
+    "Spark 本地交叉验证训练明早出分（1500 步独立数据配方）",
+    "bot 胜率结论后再重打 exe 首发包"
+  ],
+  "tests": {
+    "python_suites": 10,
+    "python_tests_passed": 10,
+    "npm_suites": 6,
+    "npm_passed": 6
+  }
+}

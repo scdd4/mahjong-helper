@@ -1,0 +1,59 @@
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 302 Found
+Access-Control-Allow-Origin: https://hf-mirror.com
+Access-Control-Expose-Headers: X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy
+Access-Control-Max-Age: 86400
+Alt-Svc: clear
+Cache-Control: no-store
+Content-Length: 1094
+Content-Type: text/plain; charset=utf-8
+Cross-Origin-Opener-Policy: same-origin
+Date: Mon, 23 Nov 2026 09:16:20 GMT
+Link: <https://hf-mirror.com/api/datasets/nikketryhard/tenhou-houou-mjai/xet-read-token/6450bb584cef43ede3b514df48e301a832c6818b>; rel="xet-auth", <https://cas-server.xethub.hf.co/v1/reconstructions/86a41a11d949e458c3f8fb230c6b46a5d7e45663c598c5287de2a6b41294ed0b>; rel="xet-reconstruction-info"
+Location: https://cas-bridge.xethub.hf.co/xet-bridge-us/6abb83b10a8b96771632d4e3/86a41a11d949e458c3f8fb230c6b46a5d7e45663c598c5287de2a6b41294ed0b?Expires=1795428980&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9jYXMtYnJpZGdlLnhldGh1Yi5oZi5jby94ZXQtYnJpZGdlLXVzLzZhYmI4M2IxMGE4Yjk2NzcxNjMyZDRlMy84NmE0MWExMWQ5NDllNDU4YzNmOGZiMjMwYzZiNDZhNWQ3ZTQ1NjYzYzU5OGM1Mjg3ZGUyYTZiNDEyOTRlZDBiKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5NTQyODk4MH19fV19&Signature=MEUCIBEYTb5mJw4ydruLutL-wBKAu4i8NLX38dhyr9efGtKbAiEAoDQCrUujs0A4OxA1o14mTsT4br61Hg5DwYbbGW9Xjr4_&Key-Pair-Id=K3EPXBYC3CKDRZ&response-content-type=application%2Fx-tar&X-Xet-Cas-Uid=62171e3b6a99db28e0b3159d&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27tenhou-houou-2009.tar%3B+filename%3D%22tenhou-houou-2009.tar%22%3B&xip=JsomvvNncvE&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=cas%2F20261123%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261123T091620Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=8c0effc0ebfcd54b5e651fde3cd0096c53849226fc35c77ccce12687d91d17a7
+Ratelimit: "resolvers";r=10966;t=55
+Ratelimit-Policy: "fixed window";"resolvers";q=100000;w=300
+Referrer-Policy: strict-origin-when-cross-origin
+Server: nginx
+Strict-Transport-Security: max-age=31536000
+Vary: Origin, Accept
+Vary: Accept, Sec-Fetch-Mode, Sec-Fetch-Dest, Sec-Fetch-Site
+Via: 1.1 Caddy
+Via: 1.1 Caddy
+Via: 2.0 Caddy
+Via: 1.1 d35af5b5cbdcd29dae3058cf9387c536.cloudfront.net (CloudFront)
+X-Amz-Cf-Id: T-Hq0Gjv-79jGyP1IeE0AaX7_bWNpLN-KFokdEC5c0roVcEsgnMqAw==
+X-Amz-Cf-Pop: KIX56-P4
+X-Cache: Miss from cloudfront
+X-Hf-Cache: MISS
+X-Hf-Warning: egress-limits; You have used a large amount of egress over the last 30 days. To protect our platform health, once you reach your account's max quota, your downloads will be throttled or blocked. If you regularly need more, you may consider upgrading your current user or organization plan to benefit from higher allowances.
+X-Linked-Etag: "b77650e9fd6802aff2c7f6c40a8b0d09d449bc9190b8b2dbb05dc6bf0ff916d2"
+X-Linked-Size: 49879040
+X-Powered-By: huggingface-moon
+X-Repo-Commit: 6450bb584cef43ede3b514df48e301a832c6818b
+X-Request-Id: Root=1-6b040464-261e79651a4b639b62c43bb1
+X-Xet-Hash: 86a41a11d949e458c3f8fb230c6b46a5d7e45663c598c5287de2a6b41294ed0b
+
+HTTP/1.1 200 Connection Established
+
+HTTP/1.1 206 Partial Content
+Content-Type: application/x-tar
+Content-Length: 1048576
+Connection: keep-alive
+Content-Disposition: inline; filename*=UTF-8''tenhou-houou-2009.tar; filename="tenhou-houou-2009.tar";
+Cache-Control: public, max-age=31536000
+ETag: "86a41a11d949e458c3f8fb230c6b46a5d7e45663c598c5287de2a6b41294ed0b"
+access-control-allow-credentials: true
+access-control-expose-headers: accept-ranges,content-range,content-type,content-disposition,etag,x-cache
+x-request-id: 01M83V2B2V0KK93CTF2CYMX61A
+Date: Mon, 23 Nov 2026 09:16:21 GMT
+Vary: origin,access-control-request-method,access-control-request-headers
+X-Cache: Miss from cloudfront
+Via: 1.1 f996db233b87d6765cc5ad56701268d8.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: FRA56-P8
+X-Amz-Cf-Id: NKD2hY3YEO65yI5T7GzwF8hyqW5HfOF5zok6d9GMcFPwBk9cYbNbzQ==
+Content-Security-Policy: default-src 'none'; media-src 'self'; sandbox allow-same-origin
+Strict-Transport-Security: max-age=31536000
+Content-Range: bytes 0-1048575/49879040
+

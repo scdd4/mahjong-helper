@@ -1,0 +1,70 @@
+[AB] variant=human_lite thinking=off effort=low max_tokens=240 model=qwen3.8-flash-next-iq3_s
+[PASS] eff-001 (2.9s) 期望 2z(备选 ['3z', '4z'])，模型 2z
+[PASS] eff-002 (2.8s) 期望 1z(备选 ['9p'])，模型 1z
+[PASS] eff-003 (2.9s) 期望 1m(备选 ['8m'])，模型 1m
+[PASS] eff-004 (2.8s) 期望 4m(备选 [])，模型 4m
+[PASS] eff-005 (2.8s) 期望 1z(备选 ['4z', '6z'])，模型 1z
+[PASS] eff-006 (2.8s) 期望 1z(备选 [])，模型 1z
+[PASS] eff-007 (2.6s) 期望 9s(备选 [])，模型 9s
+[PASS] eff-008 (2.6s) 期望 7z(备选 [])，模型 7z
+[PASS] eff-009 (2.6s) 期望 1m(备选 ['2m', '8m', '9m'])，模型 9m
+[PASS] eff-010 (2.8s) 期望 9m(备选 [])，模型 9m
+[PASS] def-001 (2.5s) 安全集 ['1z', '9s']，模型 1z
+[PASS] def-002 (2.7s) 安全集 ['1m', '2p', '4z', '6s', '7m']，模型 1m
+[PASS] def-003 (2.6s) 安全集 ['2s', '3z', '4z']，模型 3z
+[PASS] def-004 (2.6s) 安全集 ['2z']，模型 2z
+[FAIL] def-005 (2.9s) 建议牌不在手牌内
+[PASS] def-006 (2.5s) 安全集 ['1m']，模型 1m
+[PASS] def-007 (2.7s) 安全集 ['9p']，模型 9p
+[PASS] def-008 (2.8s) 安全集 ['2m', '3z', '4z', '5z', '6z', '7z', '8m']，模型 2m
+[PASS] pf-001 (2.7s) 期望 push(进攻，保持听牌弃牌 ['1m', '4m', '5z', '7m'])，模型 进攻/5z
+[PASS] pf-002 (2.5s) 期望 fold(防守，安全集 ['3z', '4z', '5p', '8s'])，模型 防守/5p
+[PASS] pf-003 (3.1s) 期望 push(进攻，保持听牌弃牌 ['3m', '6m', '7z', '9m'])，模型 进攻/7z
+[PASS] pf-004 (2.8s) 期望 push(进攻，保持听牌弃牌 ['5z', '6m', '9m'])，模型 进攻/9m
+[PASS] val-001 (3.2s) 期望 9m(备选 ['9p'])，模型 9m；理由关键词 ['宝牌', '听牌']
+[PASS] val-002 (3.4s) 期望 9s(备选 [])，模型 9s；理由关键词 ['宝牌']
+[PASS] def-009 (2.6s) 安全集 ['3m']，模型 3m
+[PASS] def-010 (2.6s) 安全集 ['1m', '2p', '6s', '7m']，模型 1m
+[PASS] def-011 (2.4s) 安全集 ['3z', '4z', '8p']，模型 8p
+[PASS] def-012 (2.7s) 安全集 ['3z', '5p']，模型 5p
+[FAIL] def-013 (2.6s) 安全集 ['4z']，模型 9s
+[PASS] def-014 (2.7s) 安全集 ['2m', '8m']，模型 2m
+[PASS] def-015 (2.6s) 安全集 ['5p', '6z']，模型 6z
+[PASS] def-016 (2.3s) 安全集 ['1m', '1z', '3z', '9p']，模型 1m
+[PASS] eff-011 (2.8s) 期望 3z(备选 [])，模型 3z
+[PASS] eff-012 (2.6s) 期望 2s(备选 ['3s', '4s', '9p'])，模型 9p
+[PASS] eff-013 (2.6s) 期望 9s(备选 [])，模型 9s
+[PASS] eff-014 (2.8s) 期望 6z(备选 [])，模型 6z
+[PASS] eff-015 (2.7s) 期望 6m(备选 [])，模型 6m
+[PASS] eff-017 (2.5s) 期望 5m(备选 [])，模型 5m
+[PASS] eff-018 (2.8s) 期望 5m(备选 ['9s'])，模型 9s
+[PASS] eff-016 (3.0s) 期望 2p(备选 ['5p'])，模型 5p
+[PASS] val-003 (3.1s) 期望 5z(备选 [])，模型 5z；理由关键词 ['宝牌']
+[FAIL] val-004 (3.1s) 期望 4m(备选 [])，模型 5z；理由关键词 ['役牌']
+[PASS] val-005 (3.1s) 期望 9p(备选 [])，模型 9p；理由关键词 ['立直']
+[FAIL] pf-005 (2.4s) 期望 push(进攻，保持听牌弃牌 ['5z', '6s'])，模型 防守/2m
+[PASS] pf-006 (2.5s) 期望 fold(防守，安全集 ['2p', '2z', '3z', '4z', '7m'])，模型 防守/7m
+[FAIL] pf-007 (2.8s) 期望 push(进攻，保持听牌弃牌 ['2s', '3s', '5s', '6s'])，模型 防守/9p
+[PASS] pf-008 (2.5s) 期望 fold(防守，安全集 ['3z', '5m'])，模型 防守/5m
+[PASS] lim-001 (2.4s) 安全集 ['3z']，模型 3z
+[PASS] lim-002 (2.5s) 安全集 ['1z', '2p']，模型 1z
+[PASS] lim-003 (2.6s) 安全集 ['4z']，模型 4z
+[PASS] lim-004 (2.4s) 安全集 ['2p']，模型 2p
+[FAIL] lim-005 (2.9s) 安全集 ['2z', '4z']，模型 9p
+[PASS] lim-006 (2.5s) 期望 2m(备选 [])，模型 2m
+[PASS] lim-007 (2.9s) 期望 9s(备选 [])，模型 9s
+[PASS] lim-008 (2.8s) 期望 6m(备选 ['6s', '9s'])，模型 9s
+[FAIL] lim-009 (2.8s) 期望 push(进攻，保持听牌弃牌 ['5z', '6s'])，模型 防守/3s
+[FAIL] lim-010 (2.5s) 期望 fold(防守，安全集 ['4z', '5z'])，模型 防守/2p
+[PASS] lim-011 (3.2s) 期望 9s(备选 ['1z'])，模型 9s；理由关键词 ['役牌', '宝牌']
+[FAIL] lim-012 (3.1s) 期望 4m(备选 [])，模型 1z；理由关键词 []
+
+===== 汇总 =====
+有效场景 59，通过 50，准确率 85%
+  defense      14/16 (88%)  中位耗时 2.6s
+  efficiency   18/18 (100%)  中位耗时 2.8s
+  limit        8/12 (67%)  中位耗时 2.7s
+  push_fold    6/8 (75%)  中位耗时 2.6s
+  value        4/5 (80%)  中位耗时 3.1s
+明细已写入 C:\Users\11952\Documents\deepseek-harness\default-workspace\mahjong-helper\_dev\benchmark\results-20261123-155024.json
+[AB] 结果写入 C:\Users\11952\Documents\deepseek-harness\default-workspace\mahjong-helper\_dev\benchmark\ab-human_lite-off-240.json | 总耗时 161.4s

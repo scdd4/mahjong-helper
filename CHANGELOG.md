@@ -4,6 +4,24 @@
 > v1.3.0 起有明确版本标识；v1.4.0 起每版有交付清单（`docs/versions/`）。
 > 详细审计：`审查与改进记录.md`（v1.1）、`项目交接文档.md`（v1.3.0）、`一键版改动说明.md`（v1.2）。
 
+## v1.11.0 — 2026-11-23（4B 真人裁决器上线：Jev 模式改用真人牌谱微调模型）
+
+sine（2×RTX 4090D）上对 Qwen3.5-4B 做真人牌谱策略 LoRA（3 万条天凤凤凰桌决策、
+3000 步、rank16），merged 模型部署到 Spark 成为 Jev 模式的正式裁决器。
+
+- **裁决器服务**：`_dev/serve_4b.py`（OpenAI 兼容，一次前向 + `allowed_token_ids`
+  受限 + logprobs 分布），Spark systemd `mahjong-4b.service` 常驻 :8180，
+  开机自启、崩溃自拉起。
+- **决策路由**：`Settings.jev_arbiter_url`（默认 `http://10.201.137.10:8180/v1/chat/completions`）；
+  `_jev_request` 优先裁决器（1.5s 快速探测），不可达自动回落原 strata Jev 端点，分析不中断。
+- **真人基准 300 题**（天凤高段牌谱、与训练集零泄漏）：微调模型 **62.0%**，
+  strata Jev 基线 33.1%，未微调 base 同口径 15.0%——第一次微调真实超越基线。
+- **口径复现**：sine 原生脚本 62.0% / Spark 换机复刻 61.0% / 生产 HTTP 端到端 62.0%，
+  三路径一致、无部署漂移。裁决延迟 0.29s（原 1.24s，快 76%）。
+- 新增 `_dev/selfplay_sim.py` self-play 引擎做真实对局胜率验证（一致率≠胜率，进行中）。
+
+测试：10 套 Python + 6 组 npm 全绿（jev 契约测试改为可注入假裁决器端点，不再连真实模型）。
+
 ## v1.10.0 — 2026-11-21（Jev-like 决策模式：概率+置信度，零幻觉）
 
 利用 Spark 服务器（strata 0.1.59）原生的 `allowed_token_ids` + `logprobs`，

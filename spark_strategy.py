@@ -458,7 +458,7 @@ class SparkClient:
                     jev_evidence['unsafe_hand_tiles'] = unsafe
             user_text = build_prompt(verified, calculations, jev_evidence, candidates)
             allowed = [TOKEN_FIRST_ID + i for i in range(len(candidates))]
-            payload = {'model': self.settings.model,
+            payload = {'model': self.settings.jev_arbiter_model or 'mahjong-human-4b',
                        'messages': [{'role': 'system', 'content': SYSTEM},
                                     {'role': 'user', 'content': [{'type': 'text', 'text': user_text}]}],
                        # Jev 是 System One：受限候选 + 完整事实已把决策空间收窄，
@@ -494,10 +494,34 @@ class SparkClient:
             self._lock.release()
 
     def _jev_request(self, payload, progress):
-        """非流式请求，返回完整 choices（含 logprobs）。与 _request 分开，避免污染现有解析。"""
-        url = urlsplit(self.settings.endpoint)
+        """非流式请求，返回完整 choices（含 logprobs）。与 _request 分开，避免污染现有解析。
+
+        v1.11.0：优先走 4B 真人裁决器（Settings.jev_arbiter_url）。裁决器不可达时
+        自动回落主模型端点（strata Jev），保证分析不中断；探测超时 1.5s 快速失败。
+        """
+        routes = [((self.settings.jev_arbiter_url or '').strip(),
+                   self.settings.jev_arbiter_model or 'mahjong-human-4b', True, 1.5),
+                  (self.settings.endpoint, self.settings.model, False, None)]
+        last_error = None
+        for raw_url, model, is_arbiter, connect_timeout in routes:
+            if not raw_url:
+                continue
+            body = dict(payload)
+            body['model'] = model
+            try:
+                return self._jev_post(raw_url, body, progress,
+                                      arbiter=is_arbiter, connect_timeout=connect_timeout)
+            except TransientError as error:
+                last_error = error
+                if is_arbiter:
+                    continue  # 裁决器不可达：回落主端点
+                raise
+        raise last_error or TransientError('未配置可用的模型端点')
+
+    def _jev_post(self, raw_url, payload, progress, arbiter, connect_timeout=None):
+        url = urlsplit(raw_url)
         connection_class = http.client.HTTPSConnection if url.scheme == 'https' else http.client.HTTPConnection
-        connection = connection_class(url.hostname, url.port, timeout=15)
+        connection = connection_class(url.hostname, url.port, timeout=connect_timeout or 15)
         response = None
         started = time.perf_counter()
         try:

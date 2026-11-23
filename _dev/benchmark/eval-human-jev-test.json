@@ -1,0 +1,196 @@
+{
+ "mode": "jev",
+ "accuracy": 0.55,
+ "bykind": {
+  "human_riichi": [
+   10,
+   16
+  ],
+  "human_early": [
+   1,
+   4
+  ]
+ },
+ "results": [
+  {
+   "id": "hr-001",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "H",
+   "expected_tile": "6z",
+   "passed": false,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-002",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "expected_tile": "1s",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-003",
+   "kind": "human_riichi",
+   "got": "F",
+   "expected": "F",
+   "expected_tile": "6p",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-004",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "expected_tile": "1m",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-005",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "H",
+   "expected_tile": "5p",
+   "passed": false,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-006",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "expected_tile": "8s",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-007",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "expected_tile": "1s",
+   "passed": true,
+   "n_riichi": 0
+  },
+  {
+   "id": "hr-008",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "C",
+   "expected_tile": "1z",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-009",
+   "kind": "human_riichi",
+   "got": "H",
+   "expected": "H",
+   "expected_tile": "8s",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-010",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "B",
+   "expected_tile": "1z",
+   "passed": false,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-011",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "J",
+   "expected_tile": "6z",
+   "passed": false,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-012",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "expected_tile": "2m",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-013",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "expected_tile": "1p",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-014",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "L",
+   "expected_tile": "8p",
+   "passed": false,
+   "n_riichi": 0
+  },
+  {
+   "id": "hr-015",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "expected_tile": "9p",
+   "passed": true,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-016",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "A",
+   "expected_tile": "1s",
+   "passed": false,
+   "n_riichi": 0
+  },
+  {
+   "id": "hr-017",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "F",
+   "expected_tile": "5z",
+   "passed": false,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-018",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "K",
+   "expected_tile": "7p",
+   "passed": false,
+   "n_riichi": 0
+  },
+  {
+   "id": "hr-019",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "B",
+   "expected_tile": "2s",
+   "passed": false,
+   "n_riichi": 1
+  },
+  {
+   "id": "hr-020",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "expected_tile": "9m",
+   "passed": true,
+   "n_riichi": 1
+  }
+ ]
+}

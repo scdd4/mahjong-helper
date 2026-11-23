@@ -104,6 +104,10 @@ def _crypt(value, decrypt=False):
 @dataclass
 class Settings:
     base_url: str = ''  # 不预置任何内网/明文地址；首次运行必须在设置里显式填写
+    # Jev 裁决器：真人牌谱微调 4B（serve_4b，Spark systemd mahjong-4b :8180）。
+    # 受限单 token 接口与 strata 完全兼容；不可达时自动回落 base_url。
+    jev_arbiter_url: str = 'http://10.201.137.10:8180/v1/chat/completions'
+    jev_arbiter_model: str = 'mahjong-human-4b'
     model: str = 'qwen3.8-flash-next-iq3_s'
     api_key: str = ''
     reasoning_effort: str = 'medium'

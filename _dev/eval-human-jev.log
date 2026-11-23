@@ -1,0 +1,16 @@
+[25/300] acc=58.3% elapsed=37s
+[50/300] acc=44.9% elapsed=75s
+[75/300] acc=39.2% elapsed=112s
+[100/300] acc=33.3% elapsed=150s
+[125/300] acc=33.1% elapsed=188s
+[150/300] acc=32.2% elapsed=226s
+[175/300] acc=33.3% elapsed=263s
+[200/300] acc=34.7% elapsed=301s
+[225/300] acc=33.0% elapsed=337s
+[250/300] acc=32.9% elapsed=373s
+[275/300] acc=33.2% elapsed=409s
+[300/300] acc=33.1% elapsed=445s
+===== 真人基准汇总 (jev) =====
+总: 99/300 = 33.0%  耗时 445s
+  human_riichi: 57/152 = 37.5%
+  human_early: 42/148 = 28.4%

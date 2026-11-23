@@ -1,0 +1,65 @@
+[AB] variant=base thinking=off effort=low max_tokens=240 model=qwen3.8-flash-next-iq3_s
+[ERR ] eff-001 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-002 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-003 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-004 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-005 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-006 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-007 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-008 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-009 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-010 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-001 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-002 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-003 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-004 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-005 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-006 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-007 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-008 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] pf-001 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] pf-002 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] pf-003 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] pf-004 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] val-001 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] val-002 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-009 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-010 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-011 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-012 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-013 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-014 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-015 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] def-016 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-011 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-012 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-013 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-014 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-015 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-017 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-018 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] eff-016 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] val-003 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] val-004 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] val-005 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] pf-005 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] pf-006 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] pf-007 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] pf-008 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-001 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-002 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-003 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-004 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-005 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-006 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-007 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-008 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-009 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-010 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-011 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+[ERR ] lim-012 (6.1s) TransientError: 无法连接 Spark 模型服务，请检查局域网连接和模型地址
+
+===== 汇总 =====
+有效场景 0，通过 0，准确率 0%，调用失败 59
+明细已写入 C:\Users\11952\Documents\deepseek-harness\default-workspace\mahjong-helper\_dev\benchmark\results-20261123-153712.json
+[AB] 结果写入 C:\Users\11952\Documents\deepseek-harness\default-workspace\mahjong-helper\_dev\benchmark\ab-base-off-240.json | 总耗时 359.7s

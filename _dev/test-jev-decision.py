@@ -103,8 +103,10 @@ class JevDecisionTests(unittest.TestCase):
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            settings = Settings(base_url='http://127.0.0.1:%d/v1' % server.server_port,
-                                api_key='test-key', analysis_mode='jev')
+            fake = 'http://127.0.0.1:%d/v1' % server.server_port
+            # 裁决器与主端点都指向同一个假服务：契约测试不连真实模型。
+            settings = Settings(base_url=fake, api_key='test-key', analysis_mode='jev',
+                                jev_arbiter_url=fake + '/chat/completions')
             from PIL import Image
             with Image.new('RGB', (32, 32)) as image:
                 result = SparkClient(settings).decide_jev(image, EV, CALC)

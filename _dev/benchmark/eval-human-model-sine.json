@@ -1,0 +1,2115 @@
+{
+ "accuracy": 0.62,
+ "bykind": {
+  "human_riichi": [
+   90,
+   152
+  ],
+  "human_early": [
+   96,
+   148
+  ]
+ },
+ "results": [
+  {
+   "id": "hr-001",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "hr-002",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-003",
+   "kind": "human_riichi",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "hr-004",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-005",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "hr-006",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "K",
+   "passed": false
+  },
+  {
+   "id": "hr-007",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-008",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "hr-009",
+   "kind": "human_riichi",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "hr-010",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-011",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "hr-012",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-013",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-014",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-015",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-016",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-017",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "hr-018",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-019",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-020",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-021",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "M",
+   "passed": false
+  },
+  {
+   "id": "hr-022",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "hr-023",
+   "kind": "human_riichi",
+   "got": "G",
+   "expected": "G",
+   "passed": true
+  },
+  {
+   "id": "hr-024",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-025",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "hr-026",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "hr-027",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-028",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "G",
+   "passed": false
+  },
+  {
+   "id": "hr-029",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "hr-030",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-031",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-032",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "hr-033",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-034",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-035",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "hr-036",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "I",
+   "passed": false
+  },
+  {
+   "id": "hr-037",
+   "kind": "human_early",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "hr-038",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-039",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "hr-040",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "E",
+   "passed": false
+  },
+  {
+   "id": "hr-041",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-042",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-043",
+   "kind": "human_riichi",
+   "got": "H",
+   "expected": "D",
+   "passed": false
+  },
+  {
+   "id": "hr-044",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "hr-045",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-046",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "E",
+   "passed": false
+  },
+  {
+   "id": "hr-047",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "hr-048",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-049",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-050",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "E",
+   "passed": false
+  },
+  {
+   "id": "hr-051",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "hr-052",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-053",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "hr-054",
+   "kind": "human_riichi",
+   "got": "N",
+   "expected": "N",
+   "passed": true
+  },
+  {
+   "id": "hr-055",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "E",
+   "passed": false
+  },
+  {
+   "id": "hr-056",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-057",
+   "kind": "human_early",
+   "got": "N",
+   "expected": "N",
+   "passed": true
+  },
+  {
+   "id": "hr-058",
+   "kind": "human_riichi",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "hr-059",
+   "kind": "human_riichi",
+   "got": "N",
+   "expected": "N",
+   "passed": true
+  },
+  {
+   "id": "hr-060",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "E",
+   "passed": false
+  },
+  {
+   "id": "hr-061",
+   "kind": "human_riichi",
+   "got": "G",
+   "expected": "G",
+   "passed": true
+  },
+  {
+   "id": "hr-062",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "hr-063",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "K",
+   "passed": false
+  },
+  {
+   "id": "hr-064",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-065",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-066",
+   "kind": "human_riichi",
+   "got": "I",
+   "expected": "I",
+   "passed": true
+  },
+  {
+   "id": "hr-067",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-068",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-069",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "hr-070",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "hr-071",
+   "kind": "human_early",
+   "got": "G",
+   "expected": "G",
+   "passed": true
+  },
+  {
+   "id": "hr-072",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "D",
+   "passed": false
+  },
+  {
+   "id": "hr-073",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-074",
+   "kind": "human_riichi",
+   "got": "I",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "hr-075",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "hr-076",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-077",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-078",
+   "kind": "human_riichi",
+   "got": "H",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "hr-079",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "hr-080",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-081",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-082",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "I",
+   "passed": true
+  },
+  {
+   "id": "hr-083",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "I",
+   "passed": true
+  },
+  {
+   "id": "hr-084",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "hr-085",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-086",
+   "kind": "human_riichi",
+   "got": "G",
+   "expected": "J",
+   "passed": false
+  },
+  {
+   "id": "hr-087",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-088",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "hr-089",
+   "kind": "human_early",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "hr-090",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "J",
+   "passed": false
+  },
+  {
+   "id": "hr-091",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "I",
+   "passed": true
+  },
+  {
+   "id": "hr-092",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-093",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-094",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "J",
+   "passed": false
+  },
+  {
+   "id": "hr-095",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-096",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "I",
+   "passed": true
+  },
+  {
+   "id": "hr-097",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "hr-098",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-099",
+   "kind": "human_early",
+   "got": "G",
+   "expected": "E",
+   "passed": false
+  },
+  {
+   "id": "hr-100",
+   "kind": "human_riichi",
+   "got": "G",
+   "expected": "G",
+   "passed": true
+  },
+  {
+   "id": "hr-101",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "G",
+   "passed": false
+  },
+  {
+   "id": "hr-102",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-103",
+   "kind": "human_riichi",
+   "got": "H",
+   "expected": "L",
+   "passed": false
+  },
+  {
+   "id": "hr-104",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-105",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "hr-106",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "G",
+   "passed": false
+  },
+  {
+   "id": "hr-107",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "hr-108",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-109",
+   "kind": "human_riichi",
+   "got": "F",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "hr-110",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "G",
+   "passed": false
+  },
+  {
+   "id": "hr-111",
+   "kind": "human_riichi",
+   "got": "N",
+   "expected": "G",
+   "passed": false
+  },
+  {
+   "id": "hr-112",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-113",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-114",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "hr-115",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-116",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-117",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-118",
+   "kind": "human_early",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "hr-119",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "L",
+   "passed": false
+  },
+  {
+   "id": "hr-120",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "hr-121",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-122",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-123",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "hr-124",
+   "kind": "human_riichi",
+   "got": "C",
+   "expected": "J",
+   "passed": false
+  },
+  {
+   "id": "hr-125",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-126",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-127",
+   "kind": "human_riichi",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "hr-128",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-129",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "E",
+   "passed": false
+  },
+  {
+   "id": "hr-130",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "hr-131",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-132",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "hr-133",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "I",
+   "passed": true
+  },
+  {
+   "id": "hr-134",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "hr-135",
+   "kind": "human_riichi",
+   "got": "N",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "hr-136",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "D",
+   "passed": false
+  },
+  {
+   "id": "hr-137",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "M",
+   "passed": false
+  },
+  {
+   "id": "hr-138",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "hr-139",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "hr-140",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "G",
+   "passed": false
+  },
+  {
+   "id": "hr-141",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-142",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "hr-143",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "hr-144",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-145",
+   "kind": "human_riichi",
+   "got": "G",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "hr-146",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-147",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-148",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-149",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-150",
+   "kind": "human_riichi",
+   "got": "I",
+   "expected": "G",
+   "passed": false
+  },
+  {
+   "id": "hr-151",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-152",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-153",
+   "kind": "human_riichi",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "hr-154",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "K",
+   "passed": false
+  },
+  {
+   "id": "hr-155",
+   "kind": "human_early",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "hr-156",
+   "kind": "human_riichi",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "hr-157",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-158",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "hr-159",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-160",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-161",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-162",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-163",
+   "kind": "human_early",
+   "got": "G",
+   "expected": "G",
+   "passed": true
+  },
+  {
+   "id": "hr-164",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "hr-165",
+   "kind": "human_riichi",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "hr-166",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "J",
+   "passed": false
+  },
+  {
+   "id": "hr-167",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "L",
+   "passed": false
+  },
+  {
+   "id": "hr-168",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "hr-169",
+   "kind": "human_riichi",
+   "got": "H",
+   "expected": "L",
+   "passed": false
+  },
+  {
+   "id": "hr-170",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "hr-171",
+   "kind": "human_riichi",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "hr-172",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-173",
+   "kind": "human_early",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "hr-174",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-175",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "E",
+   "passed": false
+  },
+  {
+   "id": "hr-176",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-177",
+   "kind": "human_riichi",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-178",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-179",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-180",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "K",
+   "passed": false
+  },
+  {
+   "id": "hr-181",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "hr-182",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "hr-183",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-184",
+   "kind": "human_riichi",
+   "got": "G",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "hr-185",
+   "kind": "human_riichi",
+   "got": "H",
+   "expected": "L",
+   "passed": false
+  },
+  {
+   "id": "hr-186",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "J",
+   "passed": false
+  },
+  {
+   "id": "hr-187",
+   "kind": "human_riichi",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "hr-188",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-189",
+   "kind": "human_riichi",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "hr-190",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-191",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-192",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-193",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-194",
+   "kind": "human_riichi",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "hr-195",
+   "kind": "human_riichi",
+   "got": "G",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "hr-196",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-197",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "hr-198",
+   "kind": "human_riichi",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "hr-199",
+   "kind": "human_riichi",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "hr-200",
+   "kind": "human_riichi",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "he-001",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-002",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "he-003",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "K",
+   "passed": false
+  },
+  {
+   "id": "he-004",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "he-005",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "G",
+   "passed": false
+  },
+  {
+   "id": "he-006",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "he-007",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "he-008",
+   "kind": "human_early",
+   "got": "G",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "he-009",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-010",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "I",
+   "passed": false
+  },
+  {
+   "id": "he-011",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "he-012",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-013",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "he-014",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "M",
+   "passed": false
+  },
+  {
+   "id": "he-015",
+   "kind": "human_early",
+   "got": "F",
+   "expected": "F",
+   "passed": true
+  },
+  {
+   "id": "he-016",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "he-017",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-018",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "he-019",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "he-020",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-021",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-022",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "he-023",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-024",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "he-025",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "D",
+   "passed": false
+  },
+  {
+   "id": "he-026",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "he-027",
+   "kind": "human_early",
+   "got": "D",
+   "expected": "M",
+   "passed": false
+  },
+  {
+   "id": "he-028",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "he-029",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "he-030",
+   "kind": "human_early",
+   "got": "G",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "he-031",
+   "kind": "human_early",
+   "got": "G",
+   "expected": "G",
+   "passed": true
+  },
+  {
+   "id": "he-032",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "M",
+   "passed": false
+  },
+  {
+   "id": "he-033",
+   "kind": "human_early",
+   "got": "N",
+   "expected": "N",
+   "passed": true
+  },
+  {
+   "id": "he-034",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-035",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "he-036",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "he-037",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "I",
+   "passed": false
+  },
+  {
+   "id": "he-038",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "he-039",
+   "kind": "human_early",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "he-040",
+   "kind": "human_early",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "he-041",
+   "kind": "human_early",
+   "got": "D",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "he-042",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-043",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "he-044",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "I",
+   "passed": false
+  },
+  {
+   "id": "he-045",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "he-046",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "he-047",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "D",
+   "passed": false
+  },
+  {
+   "id": "he-048",
+   "kind": "human_early",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "he-049",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "he-050",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-051",
+   "kind": "human_early",
+   "got": "D",
+   "expected": "D",
+   "passed": true
+  },
+  {
+   "id": "he-052",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "J",
+   "passed": false
+  },
+  {
+   "id": "he-053",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "he-054",
+   "kind": "human_early",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "he-055",
+   "kind": "human_early",
+   "got": "E",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "he-056",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "I",
+   "passed": false
+  },
+  {
+   "id": "he-057",
+   "kind": "human_early",
+   "got": "G",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "he-058",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-059",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "he-060",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "he-061",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-062",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "L",
+   "passed": false
+  },
+  {
+   "id": "he-063",
+   "kind": "human_early",
+   "got": "J",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "he-064",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "H",
+   "passed": false
+  },
+  {
+   "id": "he-065",
+   "kind": "human_early",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "he-066",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "he-067",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-068",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "he-069",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "D",
+   "passed": false
+  },
+  {
+   "id": "he-070",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "he-071",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-072",
+   "kind": "human_early",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "he-073",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-074",
+   "kind": "human_early",
+   "got": "J",
+   "expected": "J",
+   "passed": true
+  },
+  {
+   "id": "he-075",
+   "kind": "human_early",
+   "got": "K",
+   "expected": "K",
+   "passed": true
+  },
+  {
+   "id": "he-076",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "C",
+   "passed": false
+  },
+  {
+   "id": "he-077",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "he-078",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "he-079",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "I",
+   "passed": true
+  },
+  {
+   "id": "he-080",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "he-081",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-082",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "D",
+   "passed": false
+  },
+  {
+   "id": "he-083",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "he-084",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "I",
+   "passed": false
+  },
+  {
+   "id": "he-085",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-086",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "M",
+   "passed": true
+  },
+  {
+   "id": "he-087",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "A",
+   "passed": true
+  },
+  {
+   "id": "he-088",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "he-089",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "B",
+   "passed": true
+  },
+  {
+   "id": "he-090",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "H",
+   "passed": true
+  },
+  {
+   "id": "he-091",
+   "kind": "human_early",
+   "got": "C",
+   "expected": "C",
+   "passed": true
+  },
+  {
+   "id": "he-092",
+   "kind": "human_early",
+   "got": "I",
+   "expected": "I",
+   "passed": true
+  },
+  {
+   "id": "he-093",
+   "kind": "human_early",
+   "got": "J",
+   "expected": "L",
+   "passed": false
+  },
+  {
+   "id": "he-094",
+   "kind": "human_early",
+   "got": "G",
+   "expected": "I",
+   "passed": false
+  },
+  {
+   "id": "he-095",
+   "kind": "human_early",
+   "got": "E",
+   "expected": "E",
+   "passed": true
+  },
+  {
+   "id": "he-096",
+   "kind": "human_early",
+   "got": "M",
+   "expected": "F",
+   "passed": false
+  },
+  {
+   "id": "he-097",
+   "kind": "human_early",
+   "got": "L",
+   "expected": "L",
+   "passed": true
+  },
+  {
+   "id": "he-098",
+   "kind": "human_early",
+   "got": "B",
+   "expected": "A",
+   "passed": false
+  },
+  {
+   "id": "he-099",
+   "kind": "human_early",
+   "got": "A",
+   "expected": "B",
+   "passed": false
+  },
+  {
+   "id": "he-100",
+   "kind": "human_early",
+   "got": "H",
+   "expected": "N",
+   "passed": false
+  }
+ ]
+}
