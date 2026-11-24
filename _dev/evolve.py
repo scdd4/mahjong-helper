@@ -119,12 +119,27 @@ def run_generation(gen, args, profiles, prev_best_fit):
            '--out', str(out), '--config', str(cfg),
            '--model-url', args.model_url]
     print('[gen%d] 开赛 %d 局...' % (gen, args.rounds_per_gen), flush=True)
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=args.gen_timeout)
     summary_path = Path(str(out) + '.summary.json')
-    if r.returncode != 0 or not summary_path.exists():
-        print('[gen%d] 对局失败: %s' % (gen, r.stderr[-500:]), flush=True)
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=args.gen_timeout)
+        rc = r.returncode
+        err = r.stderr[-500:]
+    except subprocess.TimeoutExpired:
+        rc = -9
+        err = 'TIMEOUT（对局超时，尝试用已落盘数据）'
+    if not summary_path.exists():
+        print('[gen%d] 对局失败且无已落盘数据: %s' % (gen, err), flush=True)
         return None
     summ = json.loads(summary_path.read_text(encoding='utf-8'))
+    # 中断容错：有部分数据就继续（标注局数不足）
+    if rc != 0:
+        done = summ.get('rounds_done', 0)
+        if done < args.rounds_per_gen * 0.6:
+            print('[gen%d] 数据不足 %d/%d，中止: %s' % (gen, done, args.rounds_per_gen, err),
+                  flush=True)
+            return None
+        print('[gen%d] ⚠ 对局中断但已落盘 %d/%d 局，用现有数据继续（%s）'
+              % (gen, done, args.rounds_per_gen, err[:60]), flush=True)
     summary = summ['summary']
     fit = fitness(summary)
     alerts = check_red_lines(summary, profiles)
@@ -148,7 +163,9 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--work', default='/home/sine/mjtrain/evo')
     ap.add_argument('--model-url', default='http://127.0.0.1:8181/v1/chat/completions')
-    ap.add_argument('--gen-timeout', type=int, default=1800)
+    ap.add_argument('--gen-timeout', type=int, default=3600)
+    ap.add_argument('--start-gen', type=int, default=0,
+                    help='从第几代开始（跳过已完成的代，配合已落盘 summary 续跑）')
     args = ap.parse_args()
 
     work = Path(args.work)
@@ -158,8 +175,18 @@ def main():
     prev_best_fit = None
     prev_good = None
     sigma = 0.12
+    # 续跑：载入已完成代的 config 与适应度基线
+    if args.start_gen > 0:
+        prev_cfg = work / ('gen%02d' % (args.start_gen - 1)) / 'config.json'
+        if prev_cfg.exists():
+            profiles = json.loads(prev_cfg.read_text(encoding='utf-8')).get('profiles', profiles)
+        if log.exists():
+            done = [json.loads(x) for x in log.read_text(encoding='utf-8').splitlines() if x.strip()]
+            if done:
+                last = done[-1]
+                prev_best_fit = last['fitness'][last['best']]
 
-    for gen in range(args.generations):
+    for gen in range(args.start_gen, args.start_gen + args.generations):
         rec = run_generation(gen, args, profiles, prev_best_fit)
         if rec is None:
             print('[gen%d] 中止（对局失败）' % gen, flush=True)

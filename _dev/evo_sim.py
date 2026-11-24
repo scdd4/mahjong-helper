@@ -718,6 +718,25 @@ class Strategy:
         return ev
 
 
+def _write_summary(out_path, gen, totals, names, policies):
+    summary = {}
+    for n in names:
+        t = totals[n]
+        h = max(1, t['hands'])
+        summary[n] = {'hands': h, 'net_per_hand': t['net'] / h,
+                      'win_rate': t['wins'] / h, 'dealin_rate': t['dealins'] / h,
+                      'riichi_rate': t['riichi'] / h,
+                      'avg_han': t['han'] / max(1, t['wins']),
+                      'avg_place': t.get('places', [2.5]) and
+                                   (sum(t['places']) / len(t['places']) if t.get('places') else 2.5),
+                      'model_calls': t['calls']}
+    json.dump({'gen': gen, 'summary': summary,
+               'profiles': {n: policies[n].params for n in names},
+               'rounds_done': sum(totals[n]['hands'] for n in names) // 4},
+              open(out_path + '.summary.json', 'w', encoding='utf-8'),
+              ensure_ascii=False, indent=1)
+
+
 def load_config(path):
     if not path or not Path(path).exists():
         return {k: dict(v) for k, v in SEEDS_CONFIG.items()}
@@ -743,7 +762,7 @@ def main():
     fh = open(args.out, 'w', encoding='utf-8')
     fe = open(args.out + '.events.jsonl', 'w', encoding='utf-8')
     totals = {n: {'hands': 0, 'wins': 0, 'dealins': 0, 'net': 0,
-                  'riichi': 0, 'melds': 0, 'han': 0, 'calls': 0}
+                  'riichi': 0, 'melds': 0, 'han': 0, 'calls': 0, 'places': []}
               for n in names}
     honba, sticks = args.honba, 0
     for r in range(args.rounds):
@@ -762,6 +781,7 @@ def main():
             t = totals[name]
             t['hands'] += 1
             t['net'] += sc[s] - 25000
+            t['places'].append(order.index(s) + 1)
             t['calls'] += policies[name].calls
             if s in result.get('riichi_seats', []):
                 t['riichi'] += 1
@@ -784,6 +804,9 @@ def main():
                              'profiles': {n: policies[n].params for n in names}},
                             ensure_ascii=False) + '\n')
         fh.flush()
+        # 每 10 局增量落盘 summary：超时/中断也不丢已跑数据
+        if (r + 1) % 10 == 0:
+            _write_summary(args.out, args.gen, totals, names, policies)
         if (r + 1) % 25 == 0:
             print('[gen%d %d/%d] ' % (args.gen, r + 1, args.rounds) + ' | '.join(
                 '%s %+.0f(和%.0f%%)' % (n, totals[n]['net'] / max(1, totals[n]['hands']),
