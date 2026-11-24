@@ -30,3 +30,5 @@ _dev/user-fixtures/
 _dev/benchmark/results-*.json
 .workbuddy/
 _dev/tunnel.log
+
+_dev/*.bak-*
