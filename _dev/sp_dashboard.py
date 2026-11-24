@@ -170,6 +170,9 @@ main{max-width:1180px;margin:10px auto;padding:0 12px}
 .tile.turn{outline:2px solid #ffd54d}
 .tile.win{outline:2px solid #ff5d5d}
 .river{display:grid;grid-template-columns:repeat(6,20px);grid-auto-rows:28px;gap:1px;margin-top:4px}
+.melds-row{display:flex;gap:6px;margin-top:3px}
+.meld{display:inline-flex;gap:1px;align-items:center;background:rgba(0,0,0,.25);padding:2px 4px;border-radius:5px}
+.meld .sub2{font-size:9px;color:#ffe08a;margin-left:2px;white-space:nowrap}
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;
   background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;color:#eee;font-size:12.5px;text-align:center}
 .center .big{font-size:20px;font-weight:700;margin:2px 0}
@@ -231,9 +234,11 @@ function render(){
     const ri=ev.riichi[s];
     const isTurn=(s===ev.seat && CUR<EVENTS.length-1);
     const handTiles=ev.hands[s];
+    const melds=ev.melds?ev.melds[s]:[];
     // 牌河：最多显示 18 张（3 巡段）
     const river=ev.rivers[s].slice(-18);
     let riverHtml=river.map(c=>tileHtml(c,'small')).join('');
+    let meldHtml=melds.map(m=>`<span class="meld">${m.tiles.map(c=>tileHtml(c,'small')).join('')}<span class="sub2">${m.t==='pon'?'碰':(m.t==='chi'?'吃':'杠')}·${['下家','对面','上家'][((m.from-s+4)%4)-1]||'?'}</span></span>`).join('');
     // 立直后手牌扣置
     let handHtml=ri?faceDown(handTiles.length):handTiles.map(c=>tileHtml(c)).join('');
     if(isTurn&&ev.drawn)handHtml+=tileHtml(ev.drawn,'turn');
@@ -242,6 +247,7 @@ function render(){
       ${ri?'<span class="badge riichi">立直</span>':''}
       <span class="score">${ev.scores[s]}</span></div>
       <div class="hand">${handHtml}</div>
+      <div class="melds-row">${meldHtml}</div>
       <div class="river">${riverHtml}</div></div>`;
   }
   // 中央信息
