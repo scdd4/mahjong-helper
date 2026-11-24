@@ -218,9 +218,13 @@ class Game:
     def dora_kinds(self):
         return [dora_ind(kind_of(t)) for t in self.dora_indicators]
 
-    def is_yakuhai(self, k):
-        return (k in (31, 32, 33) or k == 27 + self.turn
-                or k == EAST or k in self.dora_kinds())
+    def is_yakuhai(self, k, seat=None):
+        """役牌判定（三元牌 + 场风东 + 自风）。宝牌不是役，不计入。"""
+        if k in (31, 32, 33) or k == EAST:   # 白发中 + 场风东
+            return True
+        if seat is not None and k == WINDS[seat]:  # 自风
+            return True
+        return False
 
     def _config(self, p, tsumo, win_tile=None):
         last = (len(self.wall) == 0)
@@ -336,6 +340,8 @@ class Game:
                     self.hands[p].sort()
                 if not tsumogiri or self.melds[p]:
                     self.nagashi[p] = False      # 手切或已副露 → 流局满贯资格失效
+                if self._rinshan:
+                    self._rinshan = False        # 岭上牌已打出：后续自摸不再是岭上
                 self.rivers[p].append(tile)
                 self.emit(events, {'t': 'discard', 'tile': kcode(kind_of(tile))})
                 self.try_riichi(p, events)
@@ -370,6 +376,14 @@ class Game:
                         self.hands[q].remove(x)
                     self.melds[q].append(MeldInfo('kan', three + [tile], p, opened=True))
                     self._after_kan(q, events)
+                    # 明杠岭上自摸判定（与主动杠一致）
+                    if self.drawn is not None and \
+                            Agari.is_agari(self.full_counts(q, extra=self.drawn)):
+                        resp = self.value_hand(q, self.drawn, tsumo=True)
+                        if resp is not None:
+                            self._win(q, self.drawn, None, True, resp, events)
+                            self.result['rinshan'] = True
+                            return self._finish()
                 # 一发在任何人鸣牌后失效（标准规则），包括立直者本人未鸣牌的情况
                 for z in range(4):
                     self.ippatsu[z] = False
@@ -427,7 +441,8 @@ class Game:
             self.ippatsu[z] = False       # 杠同样打断一发
         if self.wall:
             self.dora_indicators.append(self.wall.pop())
-            self.ura_indicators.append(self.wall.pop() if self.wall else 0)
+            if self.wall:
+                self.ura_indicators.append(self.wall.pop())   # 墙空不追加伪指示牌
             self.drawn = self.wall.pop() if self.wall else None
             self._rinshan = True
             self._rinshan_seat = p
@@ -464,7 +479,7 @@ class Game:
                 best = s2
         pol = self.policies[self.seats[q]]
         v = pol.params['meld']
-        return (self.is_yakuhai(k) and v > 0.2) or (best == 0 and v > 0.35)
+        return (self.is_yakuhai(k, q) and v > 0.2) or (best == 0 and v > 0.35)
 
     @staticmethod
     def _hand_wo(hand, k, n):
@@ -729,7 +744,7 @@ class Strategy:
                     if any(s % 9 + 1 in suji for s in river_kinds if s < 27 and s // 9 == k // 9):
                         safety += 0.5
             dora_val = 1.0 if k in dora_set else 0.0
-            yakuhai_val = 1.0 if game.is_yakuhai(k) else 0.0
+            yakuhai_val = 1.0 if game.is_yakuhai(k, seat) else 0.0
             metas.append({'code': c, 'sh': sh, 'ukeire': u,
                           'safety': safety, 'dora': dora_val, 'yakuhai': yakuhai_val})
         # 规则加权分（人类规则先验）
