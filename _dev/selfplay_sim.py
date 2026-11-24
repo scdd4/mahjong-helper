@@ -204,7 +204,9 @@ class Game:
                 best = s2
         if best is None:
             return False
-        return best < cur or (best == cur and self.is_yakuhai(k))
+        # 保守副露纪律：役牌碰（得役）或碰后直接听牌（best==0）才碰。
+        # 单纯"向听改善"会让牌河全是副露、流局率飙到 60%，失真严重。
+        return self.is_yakuhai(k) or best == 0
 
     def claim_chi(self, q, tile):
         """返回最优组合（2 个 kind），或 None。"""
@@ -245,7 +247,8 @@ class Game:
                     best_sh, best_opt = s2, need
         if best_sh is None:
             return None
-        return best_opt if best_sh < cur else None
+        # 保守纪律：吃后直接听牌才吃（无役牌概念），避免无目的乱吃打碎手牌
+        return best_opt if best_sh == 0 else None
 
     def find_claim(self, from_p, tile):
         for off in range(1, 4):
