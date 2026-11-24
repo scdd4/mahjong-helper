@@ -106,6 +106,26 @@ def evolve_profiles(prev, fit, sigma, rng):
     return new
 
 
+def _merge_summaries(summaries):
+    """按 hands 加权合并多个分片的统计（每片座位轮转，策略参数相同）。"""
+    merged = {}
+    keys = ['net_per_hand', 'win_rate', 'dealin_rate', 'riichi_rate', 'avg_place']
+    for n in NAMES:
+        h = sum(s['summary'][n]['hands'] for s in summaries)
+        wins = sum(s['summary'][n]['hands'] * s['summary'][n]['win_rate']
+                   for s in summaries)
+        d = {'hands': h}
+        for k in keys:
+            d[k] = (sum(s['summary'][n][k] * s['summary'][n]['hands']
+                        for s in summaries) / h) if h else 0.0
+        d['avg_han'] = (sum(s['summary'][n]['avg_han'] *
+                            s['summary'][n]['hands'] * s['summary'][n]['win_rate']
+                            for s in summaries) / wins) if wins else 0.0
+        d['model_calls'] = sum(s['summary'][n].get('model_calls', 0) for s in summaries)
+        merged[n] = d
+    return merged
+
+
 def run_generation(gen, args, profiles, prev_best_fit):
     gen_dir = Path(args.work) / ('gen%02d' % gen)
     gen_dir.mkdir(parents=True, exist_ok=True)
@@ -113,33 +133,74 @@ def run_generation(gen, args, profiles, prev_best_fit):
     cfg.write_text(json.dumps({'profiles': profiles}, ensure_ascii=False, indent=1),
                    encoding='utf-8')
     out = gen_dir / 'games.jsonl'
-    cmd = [sys.executable, str(Path(__file__).resolve().parent / 'evo_sim.py'),
-           '--gen', str(gen), '--rounds', str(args.rounds_per_gen),
-           '--seed', str(args.seed + gen * 1000),
-           '--out', str(out), '--config', str(cfg),
-           '--model-url', args.model_url]
-    print('[gen%d] 开赛 %d 局...' % (gen, args.rounds_per_gen), flush=True)
-    summary_path = Path(str(out) + '.summary.json')
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=args.gen_timeout)
-        rc = r.returncode
-        err = r.stderr[-500:]
-    except subprocess.TimeoutExpired:
-        rc = -9
-        err = 'TIMEOUT（对局超时，尝试用已落盘数据）'
-    if not summary_path.exists():
-        print('[gen%d] 对局失败且无已落盘数据: %s' % (gen, err), flush=True)
+    workers = max(1, getattr(args, 'workers', 1))
+    total_rounds = args.rounds_per_gen
+    per = total_rounds // workers
+    plan = [per + (1 if i < total_rounds % workers else 0) for i in range(workers)]
+    plan = [x for x in plan if x > 0]
+    print('[gen%d] 开赛 %d 局（%d 进程并行: %s）...'
+          % (gen, total_rounds, len(plan), plan), flush=True)
+
+    procs, shard_paths = [], []
+    sim = str(Path(__file__).resolve().parent / 'evo_sim.py')
+    for i, cnt in enumerate(plan):
+        shard_out = gen_dir / ('games.shard%d.jsonl' % i)
+        shard_paths.append(shard_out)
+        cmd = [sys.executable, sim,
+               '--gen', str(gen), '--rounds', str(cnt),
+               '--seed', str(args.seed + gen * 1000 + i * 10000),
+               '--out', str(shard_out), '--config', str(cfg),
+               '--model-url', args.model_url]
+        lf = open(gen_dir / ('shard%d.log' % i), 'w', encoding='utf-8')
+        p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT)
+        procs.append((p, lf, shard_out))
+
+    deadline = time.time() + args.gen_timeout
+    timed_out = False
+    for p, lf, _ in procs:
+        remain = max(1, deadline - time.time())
+        try:
+            p.wait(timeout=remain)
+        except subprocess.TimeoutExpired:
+            p.kill(); p.wait(); timed_out = True
+        lf.close()
+
+    summaries = []
+    for _, _, shard_out in procs:
+        sp = Path(str(shard_out) + '.summary.json')
+        if sp.exists():
+            try:
+                s = json.loads(sp.read_text(encoding='utf-8'))
+                if s.get('rounds_done') is None and Path(str(shard_out)).exists():
+                    s['rounds_done'] = sum(1 for _ in open(shard_out, encoding='utf-8'))
+                summaries.append(s)
+            except (ValueError, OSError):
+                pass
+    if not summaries:
+        print('[gen%d] 所有分片均无数据，中止' % gen, flush=True)
         return None
-    summ = json.loads(summary_path.read_text(encoding='utf-8'))
-    # 中断容错：有部分数据就继续（标注局数不足）
-    if rc != 0:
-        done = summ.get('rounds_done', 0)
-        if done < args.rounds_per_gen * 0.6:
-            print('[gen%d] 数据不足 %d/%d，中止: %s' % (gen, done, args.rounds_per_gen, err),
-                  flush=True)
-            return None
-        print('[gen%d] ⚠ 对局中断但已落盘 %d/%d 局，用现有数据继续（%s）'
-              % (gen, done, args.rounds_per_gen, err[:60]), flush=True)
+    done = sum(s.get('rounds_done', 0) for s in summaries)
+    if done < total_rounds * 0.6:
+        print('[gen%d] 数据不足 %d/%d，中止' % (gen, done, total_rounds), flush=True)
+        return None
+    if timed_out or done < total_rounds:
+        print('[gen%d] ⚠ 部分完成 %d/%d 局，用已落盘数据继续'
+              % (gen, done, total_rounds), flush=True)
+
+    # 合并 games/events（看板读取主文件）
+    with open(out, 'w', encoding='utf-8') as fo, \
+            open(str(out) + '.events.jsonl', 'w', encoding='utf-8') as fe:
+        for sp in shard_paths:
+            gp = Path(str(sp))
+            if gp.exists():
+                fo.write(gp.read_text(encoding='utf-8'))
+                ep = Path(str(sp) + '.events.jsonl')
+                if ep.exists():
+                    fe.write(ep.read_text(encoding='utf-8'))
+    summ = {'gen': gen, 'summary': _merge_summaries(summaries),
+            'profiles': profiles, 'rounds_done': done}
+    Path(str(out) + '.summary.json').write_text(
+        json.dumps(summ, ensure_ascii=False, indent=1), encoding='utf-8')
     summary = summ['summary']
     fit = fitness(summary)
     alerts = check_red_lines(summary, profiles)
@@ -166,6 +227,8 @@ def main():
     ap.add_argument('--gen-timeout', type=int, default=3600)
     ap.add_argument('--start-gen', type=int, default=0,
                     help='从第几代开始（跳过已完成的代，配合已落盘 summary 续跑）')
+    ap.add_argument('--workers', type=int, default=4,
+                    help='每代并行对局进程数（默认 4，服务已支持并发）')
     args = ap.parse_args()
 
     work = Path(args.work)
@@ -177,9 +240,19 @@ def main():
     sigma = 0.12
     # 续跑：载入已完成代的 config 与适应度基线
     if args.start_gen > 0:
-        prev_cfg = work / ('gen%02d' % (args.start_gen - 1)) / 'config.json'
-        if prev_cfg.exists():
-            profiles = json.loads(prev_cfg.read_text(encoding='utf-8')).get('profiles', profiles)
+        # 优先用顶层 config（存的是 gen+1 待用参数），否则退回上一代目录
+        top_cfg = work / 'config.json'
+        loaded = None
+        if top_cfg.exists():
+            d = json.loads(top_cfg.read_text(encoding='utf-8'))
+            if d.get('gen', 0) >= args.start_gen:
+                loaded = d.get('profiles')
+        if loaded is None:
+            prev_cfg = work / ('gen%02d' % (args.start_gen - 1)) / 'config.json'
+            if prev_cfg.exists():
+                loaded = json.loads(prev_cfg.read_text(encoding='utf-8')).get('profiles')
+        if loaded:
+            profiles = loaded
         if log.exists():
             done = [json.loads(x) for x in log.read_text(encoding='utf-8').splitlines() if x.strip()]
             if done:

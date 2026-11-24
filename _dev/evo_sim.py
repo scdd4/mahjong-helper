@@ -814,19 +814,9 @@ def main():
                 for n in names), flush=True)
     fh.close()
     fe.close()
-    summary = {}
-    for n in names:
-        t = totals[n]
-        h = max(1, t['hands'])
-        summary[n] = {'hands': h, 'net_per_hand': t['net'] / h,
-                      'win_rate': t['wins'] / h, 'dealin_rate': t['dealins'] / h,
-                      'riichi_rate': t['riichi'] / h,
-                      'avg_han': t['han'] / max(1, t['wins']),
-                      'model_calls': t['calls']}
-    json.dump({'gen': args.gen, 'summary': summary,
-               'profiles': {n: policies[n].params for n in names}},
-              open(args.out + '.summary.json', 'w', encoding='utf-8'),
-              ensure_ascii=False, indent=1)
+    # 与增量写入共用同一函数：保证 rounds_done/avg_place 字段一致
+    _write_summary(args.out, args.gen, totals, names, policies)
+    summary = json.load(open(args.out + '.summary.json', encoding='utf-8'))['summary']
     print('===== GEN %d =====' % args.gen)
     for n in names:
         s = summary[n]
