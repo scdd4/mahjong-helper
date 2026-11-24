@@ -139,10 +139,12 @@ class Game:
         self.rivers = [[] for _ in range(4)]
         self.riichi = [None] * 4        # 宣言巡目
         self.ippatsu = [False] * 4
-        self.furiten = [False] * 4      # 永久振听简化
-        # 宝牌指示牌：5 张（初 1 + 杠 4）
+        self.furiten = [False] * 4      # 永久振听（见逃立直和牌 / 已错过）
+        self.temp_furiten = [False] * 4 # 同巡振听（自己摸牌后清除）
+        self.nagashi = [True] * 4       # 流局满贯候选：牌河全为自家摸切
+        # 宝牌指示牌：开局各翻 1 张（里宝隐藏，立直和牌时才揭示）+ 杠最多 4 张
         self.dora_indicators = [self.wall.pop()]
-        self.ura_indicators = []
+        self.ura_indicators = [self.wall.pop()]
         self.scores = [25000] * 4
         self.turn = 0
         self.turn_count = 0
@@ -214,8 +216,7 @@ class Game:
         meld_objs = [Meld(meld_type=m.mtype, tiles=m.tiles,
                           who=p, from_who=m.from_seat, opened=m.opened)
                      for m in self.melds[p]]
-        ura = [self.ura_indicators[0]] if (self.riichi[p] is not None
-                                          and self.ura_indicators) else []
+        ura = list(self.ura_indicators) if self.riichi[p] is not None else []
         try:
             resp = HandCalculator.estimate_hand_value(
                 tiles, win_tile, melds=meld_objs,
@@ -228,7 +229,10 @@ class Game:
         return resp
 
     def can_ron(self, p, tile):
-        if self.furiten[p] or any(kind_of(t) == kind_of(tile) for t in self.rivers[p]):
+        # 振听三态：永久振听 / 同巡振听 / 自家牌河同种牌振听
+        if self.furiten[p] or self.temp_furiten[p]:
+            return False
+        if any(kind_of(t) == kind_of(tile) for t in self.rivers[p]):
             return False
         if not Agari.is_agari(self.full_counts(p, extra=tile)):
             return False
@@ -253,21 +257,25 @@ class Game:
             self.drawn = self.wall.pop()
             self.turn = p
             self.turn_count += 1
-            if self.riichi[p] is not None and p != getattr(self, '_rinshan_seat', -1):
-                self.ippatsu[p] = False     # 过一巡一发失效
+            self.temp_furiten[p] = False        # 自己摸牌 → 同巡振听解除
             self.emit(events, {'t': 'draw', 'tile': kcode(kind_of(self.drawn))})
-            # 自摸和
+            # 自摸和：此时 ippatsu 仍有效 → 立直后首次自摸也算一发
             if Agari.is_agari(self.full_counts(p, extra=self.drawn)):
                 resp = self.value_hand(p, self.drawn, tsumo=True)
                 if resp is not None:
                     self._win(p, self.drawn, None, True, resp, events)
                     return self._finish()
-            # 九种九牌流局：开局第一巡、门清、13张全是幺九牌且≥9种
-            k14 = [kind_of(t) for t in self.hands[p] + [self.drawn]]
+            # 自摸未成：过这一巡后一发失效（此前他人打牌期间仍可荣和一发）
+            if self.riichi[p] is not None:
+                self.ippatsu[p] = False
+            # 九种九牌流局：自己第一巡（庄家=第1巡，闲家=第2~4巡各自的首次摸牌）、
+            # 门清、13 张手牌中幺九牌种类 ≥9。只在首次摸牌时可宣告。
             yaochu = lambda k: k >= 27 or k % 9 == 0 or k % 9 == 8
-            if (self.riichi[p] is None and not self.melds[p]
-                    and all(yaochu(k) for k in k14)
-                    and len(set(k14)) >= 9 and self.turn_count == 1):
+            first_turn = (p == 0 and self.turn_count == 1) or \
+                         (p > 0 and self.turn_count == p + 1)
+            k13 = set(kind_of(t) for t in self.hands[p])
+            if (first_turn and self.riichi[p] is None and not self.melds[p]
+                    and sum(1 for k in k13 if yaochu(k)) >= 9):
                 self._end_draw(events, nine_gates=True)
                 return self._finish()
             # 弃牌循环（副露换手）
@@ -286,8 +294,9 @@ class Game:
                         continue
                     else:
                         kind, tile = 'discard', tile
-                # 弃牌
-                if self.drawn is not None and tile == self.drawn:
+                # 弃牌（记录是否摸切：流局满贯要求牌河全为摸切且门清）
+                tsumogiri = (self.drawn is not None and tile == self.drawn)
+                if tsumogiri:
                     self.drawn = None
                 else:
                     self.hands[p].remove(tile)
@@ -295,6 +304,8 @@ class Game:
                         self.hands[p].append(self.drawn)
                         self.drawn = None
                     self.hands[p].sort()
+                if not tsumogiri or self.melds[p]:
+                    self.nagashi[p] = False      # 手切或已副露 → 流局满贯资格失效
                 self.rivers[p].append(tile)
                 self.emit(events, {'t': 'discard', 'tile': kcode(kind_of(tile))})
                 self.try_riichi(p, events)
@@ -329,30 +340,50 @@ class Game:
                         self.hands[q].remove(x)
                     self.melds[q].append(MeldInfo('kan', three + [tile], p, opened=True))
                     self._after_kan(q, events)
-                self.ippatsu[q] = False   # 鸣牌后一发失效
+                # 一发在任何人鸣牌后失效（标准规则），包括立直者本人未鸣牌的情况
+                for z in range(4):
+                    self.ippatsu[z] = False
                 self.turn = q
                 p = q
                 self.emit(events, {'t': ctype, 'seat': q, 'tile': kcode(k)})
             p = (p + 1) % 4
 
     def _do_kan(self, p, tile, events):
-        """暗杠/加杠。成功返回 True（继续该家出牌，摸岭上牌）。"""
+        """暗杠/加杠。成功返回 True（继续该家出牌，摸岭上牌）。
+
+        关键：策略传入的 tile 可能来自刚摸的牌（self.drawn，不在 hands 里），
+        因此候选池必须 = 手牌 + 摸牌；杠后把未用掉的摸牌退回手牌再摸岭上。
+        """
         k = kind_of(tile)
-        # 暗杠：手里四张
-        four = [x for x in self.hands[p] if kind_of(x) == k]
+        pool = list(self.hands[p])
+        drawn_in_pool = self.drawn is not None and kind_of(self.drawn) == k
+        if drawn_in_pool:
+            pool.append(self.drawn)
+        # 暗杠：四张同种
+        four = [x for x in pool if kind_of(x) == k]
         if len(four) == 4:
             for x in four:
-                self.hands[p].remove(x)
+                if x in self.hands[p]:
+                    self.hands[p].remove(x)
+            if not drawn_in_pool and self.drawn is not None:
+                self.hands[p].append(self.drawn)   # 摸牌未用于杠：退回手牌
+            self.hands[p].sort()
+            self.drawn = None
             self.melds[p].append(MeldInfo('kan', four, p, opened=False))
             self.emit(events, {'t': 'ankan', 'tile': kcode(k)})
             self._after_kan(p, events)
             return True
-        # 加杠：已有碰，手里第四张
+        # 加杠：已有碰 + 第四张
         for m in self.melds[p]:
             if m.mtype == 'pon' and kind_of(m.tiles[0]) == k:
-                if k in [kind_of(x) for x in self.hands[p]]:
-                    x = next(x for x in self.hands[p] if kind_of(x) == k)
-                    self.hands[p].remove(x)
+                x = next((t for t in pool if kind_of(t) == k), None)
+                if x is not None:
+                    if x in self.hands[p]:
+                        self.hands[p].remove(x)
+                    if not drawn_in_pool and self.drawn is not None:
+                        self.hands[p].append(self.drawn)
+                    self.hands[p].sort()
+                    self.drawn = None
                     m.mtype = 'shouminkan'
                     m.tiles = sorted(m.tiles + [x])
                     self.emit(events, {'t': 'shouminkan', 'tile': kcode(k)})
@@ -362,6 +393,8 @@ class Game:
 
     def _after_kan(self, p, events):
         self.kan_count += 1
+        for z in range(4):
+            self.ippatsu[z] = False       # 杠同样打断一发
         if self.wall:
             self.dora_indicators.append(self.wall.pop())
             self.ura_indicators.append(self.wall.pop() if self.wall else 0)
@@ -447,11 +480,27 @@ class Game:
         return best_opt if (best_sh == 0 and v > 0.35) else None
 
     def find_claim(self, from_p, tile):
+        """鸣牌判定：荣和（逆时针头跳，最近者优先）> 明杠 > 碰 > 吃。
+
+        振听规则：对每张打出的牌，能和的和牌家优先；「见逃」——即能和
+        却因头跳被更近的家抢先和，或未宣告——会让该家进入同巡振听；
+        若该家已立直，则升级为永久振听（立直振听）。
+        """
         k = kind_of(tile)
+        ron_candidates = []
         for off in range(1, 4):
             q = (from_p + off) % 4
             if self.can_ron(q, tile):
-                return ('ron', q, None)
+                ron_candidates.append(q)
+        if ron_candidates:
+            winner = ron_candidates[0]          # 头跳：逆时针最近
+            # 其余能和的家：见逃 → 同巡振听；立直家 → 永久振听
+            for q in ron_candidates[1:]:
+                if self.riichi[q] is not None:
+                    self.furiten[q] = True
+                else:
+                    self.temp_furiten[q] = True
+            return ('ron', winner, None)
         # 明杠：碰牌家手里有第四张 + meld>0.7
         for off in range(1, 4):
             q = (from_p + off) % 4
@@ -475,16 +524,18 @@ class Game:
         main = cost['main']
         add = cost.get('additional') or 0
         if tsumo:
+            # 本场：自摸时每家额外付 100/本场（庄家自摸三家付，闲家自摸三家各付）
+            hb = self.honba * 100
             if p == 0:
-                self.scores[p] += main * 3
+                self.scores[p] += main * 3 + hb * 3
                 for q in range(1, 4):
-                    self.scores[q] -= main
+                    self.scores[q] -= main + hb
             else:
-                self.scores[p] += main + 2 * add
-                self.scores[0] -= main
+                self.scores[p] += main + 2 * add + hb * 3
+                self.scores[0] -= main + hb
                 for q in range(1, 4):
                     if q != p:
-                        self.scores[q] -= add
+                        self.scores[q] -= add + hb
         else:
             self.scores[p] += main + self.honba * 300
             self.scores[from_p] -= main + self.honba * 300
@@ -506,8 +557,24 @@ class Game:
     def _end_draw(self, events, nine_gates=False):
         tp = [self.shanten(p) == 0 for p in range(4)]
         n = sum(tp)
+        # 流局满贯：自家牌河全为摸切、门清、且无人和牌 → 按满贯结算（子8000/庄12000）
+        nagashi_winners = [p for p in range(4) if self.nagashi[p] and not self.melds[p]]
         if nine_gates:
             self.result = {'winner': None, 'nine_gates': True, 'tenpai': tp}
+        elif nagashi_winners:
+            # 流局满贯：庄家 12000（三家各 4000）；闲家 8000（庄 4000 + 两闲各 2000）
+            for p in nagashi_winners:
+                if p == 0:
+                    self.scores[p] += 4000 * 3
+                    for q in range(1, 4):
+                        self.scores[q] -= 4000
+                else:
+                    self.scores[p] += 8000
+                    self.scores[0] -= 4000
+                    for q in range(1, 4):
+                        if q != p:
+                            self.scores[q] -= 2000
+            self.result = {'winner': None, 'nagashi_mangan': nagashi_winners, 'tenpai': tp}
         elif 0 < n < 4:
             gain, pay = 3000 // n, 3000 // (4 - n)
             for p in range(4):
@@ -515,14 +582,8 @@ class Game:
             self.result = {'winner': None, 'tenpai': tp}
         else:
             self.result = {'winner': None, 'tenpai': tp}
-        if self.sticks or self.carry_sticks:
-            holders = [i for i, x in enumerate(self.riichi) if x is not None] or [0]
-            pot = self.sticks + self.carry_sticks * 1000
-            share = pot // len(holders)
-            for i in holders:
-                self.scores[i] += share
-            self.scores[holders[0]] += pot - share * len(holders)
-            self.sticks = self.carry_sticks = 0
+        # 供托留场：立直供托不返还，累积到下局由和牌者收取（标准规则）
+        self.result['carry_sticks'] = self.sticks // 1000 + self.carry_sticks
         self.emit(events, {'t': 'exhaustive', 'tenpai': tp,
                            'nine_gates': nine_gates})
 
@@ -578,6 +639,25 @@ class Strategy:
 
     def decide(self, game, seat, hand14):
         p = self.params
+        # 主动杠判定：暗杠（手里四张）/ 加杠（已有碰 + 第四张）。
+        # 立直后禁杠（会破坏一发/听牌），门清派与做牌派更倾向杠。
+        if game.riichi[seat] is None and game.wall:
+            cc = counts34(hand14)
+            kan_kind = None
+            for k in range(34):
+                if cc[k] == 4:
+                    kan_kind = k
+                    break
+            if kan_kind is None:
+                for m in game.melds[seat]:
+                    if m.mtype == 'pon' and cc[kind_of(m.tiles[0])] >= 1:
+                        kan_kind = kind_of(m.tiles[0])
+                        break
+            if kan_kind is not None:
+                # 杠意愿：做牌/副露倾向高者更愿杠（宝牌指示牌增加收益）
+                will = 0.5 * p['big_hand'] + 0.3 * p['meld'] + 0.2 * p['dora']
+                if will > 0.45:
+                    return ('kan', next(t for t in hand14 if kind_of(t) == kan_kind))
         seen = game.decision_counts(seat)
         meld_c = counts34(game.meld_tiles(seat))
         codes, metas = [], []
@@ -702,10 +782,11 @@ class Strategy:
         rivers = {n: v['tiles'] for n, v in rel.items()}
         riichi_map = {n: v['riichi'] for n, v in rel.items()}
         from safety_core import build_safety_facts, common_safe_tiles, dora_from_indicator
-        ind = kcode(kind_of(game.dora_indicators[0]))
+        # 全部宝牌指示牌（含杠宝），与生产 evidence 口径一致；里宝不暴露给对手视角
+        inds = [kcode(kind_of(t)) for t in game.dora_indicators]
         ev = {'rivers': {k: [{'name': x} for x in v] for k, v in rivers.items()},
-              'riichi': riichi_map, 'dora_indicators': [ind],
-              'dora_tiles': [dora_from_indicator(ind)], 'round': '東',
+              'riichi': riichi_map, 'dora_indicators': inds,
+              'dora_tiles': [dora_from_indicator(x) for x in inds], 'round': '東',
               'self_wind': WIND_CODE[seat], 'remaining': len(game.wall),
               'melds': {'own': {'groups': [m.mtype for m in game.melds[seat]]}}}
         facts = build_safety_facts(rivers, riichi_map, '東', WIND_CODE[seat])
@@ -793,13 +874,14 @@ def main():
         w = result.get('winner')
         if w is None:
             honba += 1
-            sticks += sum(1 for x in game.riichi if x is not None)
+            # 供托留场：本局立直供托 + 上局带入，全部传给下局（不重复计数）
+            sticks = result.get('carry_sticks', 0)
         else:
-            if game.riichi[w] is not None or seats[w] == '東':
+            if game.riichi[w] is not None or w == 0:   # 庄家(seat0)和牌或立直和牌 → 连庄
                 honba += 1
             else:
                 honba = 0
-            sticks = 0
+            sticks = 0      # 和牌者已在本局 _win 中收走全部供托
         fh.write(json.dumps({'round': r, 'seats': seats, 'res': result,
                              'profiles': {n: policies[n].params for n in names}},
                             ensure_ascii=False) + '\n')
