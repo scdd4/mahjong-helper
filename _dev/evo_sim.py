@@ -88,13 +88,35 @@ def counts34(tiles):
     return c
 
 
+_VALID_TILE_COUNTS = {1, 2, 4, 5, 7, 8, 10, 11, 13, 14}
+
+
 def shanten34(c):
-    """向听计算：库的 tiles_34 最多 14 张。副露手自动折算（每 3 张副露减一个已成面子）。"""
+    """向听计算：mahjong 库仅接受 1/2/4/5/7/8/10/11/13/14 张（3n+1 或 3n+2）。
+
+    副露手/杠后手牌可能出现非法张数（如 9、12），需折算到最近的合法值：
+    - 多于合法值：从数量最多的种类扣除（等价于把副露视为已完成面子）
+    - 少于合法值：不补牌（补牌会虚增向听），改用相邻合法张数近似
+    """
     c = list(c)
     total = sum(c)
+    if total in _VALID_TILE_COUNTS:
+        return Shanten.calculate_shanten(c)
+    if total == 0:
+        return 8
     if total > 14:
-        # 去掉相当于副露的张数（优先从数量多的种类扣），使总数降到 14
         excess = total - 14
+        for i in sorted(range(34), key=lambda x: -c[x]):
+            take = min(c[i], excess)
+            c[i] -= take
+            excess -= take
+            if excess == 0:
+                break
+        total = sum(c)
+    if total not in _VALID_TILE_COUNTS:
+        # 向下取最近合法值（13→11→10→8→7→5→4→2→1）
+        target = max(x for x in _VALID_TILE_COUNTS if x < total) if total > 1 else 1
+        excess = total - target
         for i in sorted(range(34), key=lambda x: -c[x]):
             take = min(c[i], excess)
             c[i] -= take
@@ -291,6 +313,14 @@ class Game:
                 # 杠（-policy 主动杠由 decide 返回 ('kan', tile)）
                 if kind == 'kan':
                     if self._do_kan(p, tile, events):
+                        # 岭上摸牌后需判定岭上自摸（否则岭上牌只能打出，漏和）
+                        if self.drawn is not None and \
+                                Agari.is_agari(self.full_counts(p, extra=self.drawn)):
+                            resp = self.value_hand(p, self.drawn, tsumo=True)
+                            if resp is not None:
+                                self._win(p, self.drawn, None, True, resp, events)
+                                self.result['rinshan'] = True   # 岭上开花标记
+                                return self._finish()
                         continue
                     else:
                         kind, tile = 'discard', tile

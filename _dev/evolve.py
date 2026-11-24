@@ -79,6 +79,8 @@ def check_red_lines(summary, profiles):
             alerts.append('%s 立直率过高 %.1f%%（无脑立直）'
                           % (n, 100 * s['riichi_rate']))
     dv = diversity(profiles)
+    if dv < 0.10:
+        alerts.append('策略多样性偏低（最小距离 %.3f < 0.10），接近塌缩' % dv)
     if dv < 0.06:
         alerts.append('策略多样性塌缩（最小距离 %.3f < 0.06），四家趋同' % dv)
     return alerts
@@ -271,16 +273,24 @@ def main():
                  rec['diversity'], len(rec['alerts'])), flush=True)
         for a in rec['alerts']:
             print('   ⚠ ' + a, flush=True)
-        # 监督纠偏
-        if rec['alerts']:
+        # 监督纠偏（分级）：多样性偏低只增变异不回滚；行为红线/适应度回退才回滚
+        div_alerts = [a for a in rec['alerts'] if '多样性' in a and '塌缩' not in a]
+        hard_alerts = [a for a in rec['alerts'] if a not in div_alerts]
+        if hard_alerts:
             if prev_good is not None:
-                print('   ↩ 回滚到上一代参数 + 增大变异', flush=True)
+                print('   ↩ 硬告警 → 回滚到上一代参数 + 增大变异', flush=True)
                 profiles = copy.deepcopy(prev_good)
                 sigma = min(0.25, sigma * 1.5)
             else:
-                # 初代无上代：重置到初始四种性格，打散极端
                 profiles = {k: dict(v) for k, v in SEEDS_CONFIG.items()}
                 sigma = 0.15
+            prev_good = copy.deepcopy(profiles)
+        elif div_alerts:
+            print('   ↗ 多样性偏低 → 保留精英 + 大幅增变异打散', flush=True)
+            sigma = min(0.30, sigma * 1.8)
+            prev_good = copy.deepcopy(profiles)
+            profiles = evolve_profiles(profiles, rec['fitness'], sigma,
+                                       random.Random(args.seed + gen))
         else:
             prev_good = copy.deepcopy(profiles)
             sigma = max(0.04, sigma * 0.85)
