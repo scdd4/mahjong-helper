@@ -116,16 +116,25 @@ def param_dist(a, b):
     return math.sqrt(sum((a[k] - b[k]) ** 2 for k in PARAM_KEYS) / len(PARAM_KEYS))
 
 
-def select_generation(archive, rng, sigma):
-    """从档案选 4 个上场参数：历史最优 + 异生态位精英 + 两个子代。
+def desc_dist(a, b):
+    return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2)
 
-    均匀按生态位抽样父本（MAP-Elites 核心），保证冷门行为系不被灭绝。
+
+def cell_center(cell):
+    return ((cell[0] + 0.5) / BINS, (cell[1] + 0.5) / BINS)
+
+
+def select_generation(archive, rng, sigma, directions):
+    """MAP-Elites + CMA-ME 轻量版选 4 个上场参数。
+
+    - 甲=档案历史最优（精英）
+    - 乙=异生态位均匀抽样（illumination，冷门行为系不灭）
+    - 丙/丁=子代：变异沿"历史改进方向池"加权采样（CMA-ME 核心：
+      对档案有改进的差分方向被复用），30% 概率改为朝空生态位定向
+    返回 (profiles, lineage)；lineage[name]=该参数的亲本参数（用于记录改进方向）。
     """
     ranked = sorted(archive, key=lambda a: a['fit'], reverse=True)
     elite = ranked[0]
-    niches = {}
-    for a in archive:
-        niches.setdefault(tuple(a['niche']), []).append(a)
     # 第二亲本：均匀选一个与精英参数不同的档案条目（优先异生态位）
     cand = [a for a in archive if param_dist(a['params'], elite['params']) > 0.05]
     if cand:
@@ -137,16 +146,44 @@ def select_generation(archive, rng, sigma):
     else:
         par2 = elite
 
+    # 空生态位（illumination 目标）
+    filled = {tuple(a['niche']) for a in archive}
+    empty = [(i, j) for i in range(BINS) for j in range(BINS) if (i, j) not in filled]
+
+    def mutate(base, parent):
+        """CMA-ME 式变异：各向同性高斯 + 历史改进方向复用。"""
+        child = {k: base[k] + rng.gauss(0, sigma) for k in PARAM_KEYS}
+        if directions and rng.random() < 0.6:
+            d = rng.choice(directions)
+            scale = rng.uniform(0.4, 1.0) * rng.choice((1, -1))
+            for k in PARAM_KEYS:
+                child[k] += d.get(k, 0.0) * scale
+        return clamp(child), parent
+
+    targets = []
+    if empty and rng.random() < 0.5:
+        # 朝空生态位：选行为描述最接近该格的档案条目作起点
+        cell = rng.choice(empty)
+        center = cell_center(cell)
+        anchor = min(archive, key=lambda a: desc_dist(a['desc'], center))
+        targets.append((anchor['params'], anchor['params']))
+
     e, p2 = elite['params'], par2['params']
-    # 子1：朝精英牵引的 DE 型；子2：精英邻域高斯（局部精修）
-    c1 = {k: p2[k] + 0.5 * (e[k] - p2[k]) + rng.gauss(0, sigma) for k in PARAM_KEYS}
-    c2 = {k: e[k] + rng.gauss(0, sigma * 1.5) for k in PARAM_KEYS}
+    while len(targets) < 2:
+        if rng.random() < 0.5:
+            targets.append((p2, p2))   # 从异生态位亲本出发
+        else:
+            targets.append((e, e))     # 从精英出发
+
+    kids = [mutate(b, p) for (b, p) in targets]
     profiles = {
         NAMES[0]: dict(e),
         NAMES[1]: dict(p2),
-        NAMES[2]: clamp(c1),
-        NAMES[3]: clamp(c2),
+        NAMES[2]: kids[0][0],
+        NAMES[3]: kids[1][0],
     }
+    lineage = {NAMES[0]: e, NAMES[1]: p2,
+               NAMES[2]: kids[0][1], NAMES[3]: kids[1][1]}
     # 去重：若子代与父本几乎相同（sigma 塌小），加大扰动打散
     seen = [profiles[NAMES[0]], profiles[NAMES[1]]]
     for n in (NAMES[2], NAMES[3]):
@@ -156,7 +193,7 @@ def select_generation(archive, rng, sigma):
                                  for k, v in profiles[n].items()})
             tries += 1
         seen.append(profiles[n])
-    return profiles
+    return profiles, lineage
 
 
 # ---------- 对局执行 ----------
@@ -299,11 +336,17 @@ def main():
     if start_gen:
         print('续跑：档案 %d 条，从 gen%d 继续' % (len(archive), start_gen), flush=True)
 
+    # CMA-ME 方向池：对档案有改进的 (子代参数 - 亲本参数) 差分向量
+    dir_path = work / 'directions.json'
+    directions = []
+    if dir_path.exists():
+        directions = json.loads(dir_path.read_text(encoding='utf-8'))
+
     for gen in range(start_gen, start_gen + args.generations):
         if archive:
-            profiles = select_generation(archive, rng, sigma)
+            profiles, lineage = select_generation(archive, rng, sigma, directions)
         else:
-            profiles = {k: dict(v) for k, v in SEEDS_CONFIG.items()}
+            profiles, lineage = {k: dict(v) for k, v in SEEDS_CONFIG.items()}, {}
         rec = run_generation(gen, args, profiles, urls)
         if rec is None:
             print('[gen%d] 中止（对局失败）' % gen, flush=True)
@@ -315,6 +358,24 @@ def main():
                  rec['diversity'], len(rec['alerts']), len(archive)), flush=True)
         for a in rec['alerts']:
             print('   ⚠ ' + a, flush=True)
+
+        # CMA-ME 方向池更新：子代若优于其亲本，记录差分方向供后续复用
+        if lineage:
+            by_params = {}
+            for a in archive:
+                by_params[tuple(round(a['params'][k], 6) for k in sorted(PARAM_KEYS))] = a['fit']
+            for n in (NAMES[2], NAMES[3]):
+                par = lineage.get(n)
+                if par is None:
+                    continue
+                pkey = tuple(round(par[k], 6) for k in sorted(PARAM_KEYS))
+                par_fit = by_params.get(pkey)
+                if par_fit is not None and rec['fitness'][n] > par_fit + 0.02:
+                    d = {k: profiles[n][k] - par[k] for k in PARAM_KEYS}
+                    directions.append(d)
+            directions = directions[-40:]     # 保留最近40条
+            dir_path.write_text(json.dumps(directions, ensure_ascii=False),
+                                encoding='utf-8')
 
         # 入档：红线策略不入档（坏基因自然淘汰，好基因永久保留）
         bad = {a.split()[0] for a in rec['alerts'] if a.split()[0] in NAMES}
