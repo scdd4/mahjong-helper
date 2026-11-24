@@ -1,23 +1,22 @@
-"""多策略对抗生成进化控制器：循环赛 → 适应度 → 差分进化 → 监督纠偏。
+"""多策略对抗生成进化控制器 v2：档案制 Quality-Diversity（MAP-Elites-lite）。
 
-每代：
-  1. evo_sim.py 跑 round-robin 循环赛（甲乙丙丁座位轮转）
-  2. 计算适应度（净点 60% + 名次 25% + 和牌质量 15% - 放铳惩罚）
-  3. 差分进化：精英保留 + 交叉 + 高斯变异（sigma 逐代衰减）
-  4. 监督：参数 clamp / 行为红线 / 多样性塌缩 / 适应度回退 / 极端动作
-     → 超阈值自动回滚到上代 + 告警
-  5. 写入 config.json 供下一代使用，追加 evolution.jsonl 轨迹
+与 v1（差分进化+精英保留）的区别：
+  - 维护 archive.jsonl：所有评估过的 (参数, 适应度, 行为描述) 永久存档
+  - 行为描述 2 轴：攻击性(和牌率+立直率) × 柔软度(放铳率)，3×3 生态位
+  - 每代选亲本强制来自不同生态位（均匀按生态位抽样），从结构上防塌缩
+  - 子代 = 精英牵引 DE + 精英邻域高斯 + 亲本扰动，sigma 按最优是否提升自适应
+  - 红线告警不再回滚全局——档案里好参数天然保留，坏参数只是不入档
+  - 支持多裁决服务：--model-url 逗号分隔，分片轮转分配（双卡拉满）
 
 用法：
   python evolve.py --generations 8 --rounds-per-gen 200 --seed 1 \
-      --work /home/sine/mjtrain/evo --model-url http://127.0.0.1:8181/v1/chat/completions
+      --workers 16 --work /home/sine/mjtrain/evo \
+      --model-url http://127.0.0.1:8181/v1/chat/completions,http://127.0.0.1:8182/v1/chat/completions
 """
 import argparse
-import copy
 import json
 import math
 import random
-import shutil
 import subprocess
 import sys
 import time
@@ -27,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evo_sim import PARAM_KEYS, PARAM_RANGE, SEEDS_CONFIG, RED_LINES
 
 NAMES = ['甲', '乙', '丙', '丁']
+BINS = 3
 
 
 def clamp(p):
@@ -58,55 +58,108 @@ def fitness(summary):
     return out
 
 
-def check_red_lines(summary, profiles):
-    """监督：返回告警列表（空 = 正常）。"""
+def check_red_lines(summary):
+    """行为红线（针对单策略统计）。返回告警列表。"""
     alerts = []
     for n in NAMES:
         s = summary[n]
         if s['win_rate'] < RED_LINES['win_rate_min']:
-            alerts.append('%s 和牌率过低 %.1f%%（钻牛角尖：只防守不和牌）'
-                          % (n, 100 * s['win_rate']))
+            alerts.append('%s 和牌率过低 %.1f%%' % (n, 100 * s['win_rate']))
         if s['win_rate'] > RED_LINES['win_rate_max']:
-            alerts.append('%s 和牌率过高 %.1f%%（可能极端速攻）'
-                          % (n, 100 * s['win_rate']))
+            alerts.append('%s 和牌率过高 %.1f%%' % (n, 100 * s['win_rate']))
         if s['dealin_rate'] > RED_LINES['dealin_max']:
-            alerts.append('%s 放铳率过高 %.1f%%（极端冒进）'
-                          % (n, 100 * s['dealin_rate']))
+            alerts.append('%s 放铳率过高 %.1f%%' % (n, 100 * s['dealin_rate']))
         if s['riichi_rate'] < RED_LINES['riichi_min']:
-            alerts.append('%s 立直率过低 %.1f%%（默听极端化）'
-                          % (n, 100 * s['riichi_rate']))
+            alerts.append('%s 立直率过低 %.1f%%' % (n, 100 * s['riichi_rate']))
         if s['riichi_rate'] > RED_LINES['riichi_max']:
-            alerts.append('%s 立直率过高 %.1f%%（无脑立直）'
-                          % (n, 100 * s['riichi_rate']))
-    dv = diversity(profiles)
-    if dv < 0.10:
-        alerts.append('策略多样性偏低（最小距离 %.3f < 0.10），接近塌缩' % dv)
-    if dv < 0.06:
-        alerts.append('策略多样性塌缩（最小距离 %.3f < 0.06），四家趋同' % dv)
+            alerts.append('%s 立直率过高 %.1f%%' % (n, 100 * s['riichi_rate']))
     return alerts
 
 
-def evolve_profiles(prev, fit, sigma, rng):
-    """差分进化：精英保留 + DE/current-to-best + 高斯变异。"""
-    ranked = sorted(NAMES, key=lambda n: fit[n], reverse=True)
-    elite, second = ranked[0], ranked[1]
-    new = {elite: dict(prev[elite]), second: dict(prev[second])}
-    base = prev[elite]
-    for n in (NAMES[0], NAMES[1], NAMES[2], NAMES[3]):
-        if n in new:
-            continue
-        # DE: mutant = a + F*(b-c) 再叠加朝精英的牵引
-        a, b, c = (random.choice(NAMES) for _ in range(3))
-        F = 0.5
-        child = {}
-        for k in PARAM_KEYS:
-            val = prev[a][k] + F * (prev[b][k] - prev[c][k])
-            val = 0.85 * val + 0.15 * base[k]
-            val += rng.gauss(0, sigma)
-            child[k] = val
-        new[n] = clamp(child)
-    return new
+# ---------- 档案（Quality-Diversity 核心） ----------
 
+def behavior_desc(s):
+    """2 轴行为描述：x=攻击性(和牌+立直)，y=柔软度(放铳)。各归一化到 [0,1]。"""
+    x = min(1.0, (s['win_rate'] + s['riichi_rate']) / 0.8)
+    y = min(1.0, s['dealin_rate'] / 0.30)
+    return (round(x, 3), round(y, 3))
+
+
+def niche_of(desc):
+    return (min(BINS - 1, int(desc[0] * BINS)), min(BINS - 1, int(desc[1] * BINS)))
+
+
+def load_archive(path):
+    if not Path(path).exists():
+        return []
+    by_id = {}
+    for l in open(path, encoding='utf-8'):
+        if l.strip():
+            r = json.loads(l)
+            by_id[r['id']] = r     # 替换记录覆盖旧版
+    # 按参数去重：完全相同的参数只保留 fit 最高的一条
+    by_params = {}
+    for r in by_id.values():
+        key = tuple(round(r['params'][k], 6) for k in sorted(r['params']))
+        if key not in by_params or r['fit'] > by_params[key]['fit']:
+            by_params[key] = r
+    return list(by_params.values())
+
+
+def append_archive(path, recs):
+    with open(path, 'a', encoding='utf-8') as f:
+        for r in recs:
+            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+
+
+def param_dist(a, b):
+    return math.sqrt(sum((a[k] - b[k]) ** 2 for k in PARAM_KEYS) / len(PARAM_KEYS))
+
+
+def select_generation(archive, rng, sigma):
+    """从档案选 4 个上场参数：历史最优 + 异生态位精英 + 两个子代。
+
+    均匀按生态位抽样父本（MAP-Elites 核心），保证冷门行为系不被灭绝。
+    """
+    ranked = sorted(archive, key=lambda a: a['fit'], reverse=True)
+    elite = ranked[0]
+    niches = {}
+    for a in archive:
+        niches.setdefault(tuple(a['niche']), []).append(a)
+    # 第二亲本：均匀选一个与精英参数不同的档案条目（优先异生态位）
+    cand = [a for a in archive if param_dist(a['params'], elite['params']) > 0.05]
+    if cand:
+        by_niche = {}
+        for a in cand:
+            by_niche.setdefault(tuple(a['niche']), []).append(a)
+        key = rng.choice(list(by_niche))
+        par2 = rng.choice(by_niche[key])       # 生态位内均匀抽
+    else:
+        par2 = elite
+
+    e, p2 = elite['params'], par2['params']
+    # 子1：朝精英牵引的 DE 型；子2：精英邻域高斯（局部精修）
+    c1 = {k: p2[k] + 0.5 * (e[k] - p2[k]) + rng.gauss(0, sigma) for k in PARAM_KEYS}
+    c2 = {k: e[k] + rng.gauss(0, sigma * 1.5) for k in PARAM_KEYS}
+    profiles = {
+        NAMES[0]: dict(e),
+        NAMES[1]: dict(p2),
+        NAMES[2]: clamp(c1),
+        NAMES[3]: clamp(c2),
+    }
+    # 去重：若子代与父本几乎相同（sigma 塌小），加大扰动打散
+    seen = [profiles[NAMES[0]], profiles[NAMES[1]]]
+    for n in (NAMES[2], NAMES[3]):
+        tries = 0
+        while any(param_dist(profiles[n], s) < 0.05 for s in seen) and tries < 5:
+            profiles[n] = clamp({k: v + rng.gauss(0, 0.08)
+                                 for k, v in profiles[n].items()})
+            tries += 1
+        seen.append(profiles[n])
+    return profiles
+
+
+# ---------- 对局执行 ----------
 
 def _merge_summaries(summaries):
     """按 hands 加权合并多个分片的统计（每片座位轮转，策略参数相同）。"""
@@ -128,7 +181,7 @@ def _merge_summaries(summaries):
     return merged
 
 
-def run_generation(gen, args, profiles, prev_best_fit):
+def run_generation(gen, args, profiles, urls):
     gen_dir = Path(args.work) / ('gen%02d' % gen)
     gen_dir.mkdir(parents=True, exist_ok=True)
     cfg = gen_dir / 'config.json'
@@ -140,8 +193,8 @@ def run_generation(gen, args, profiles, prev_best_fit):
     per = total_rounds // workers
     plan = [per + (1 if i < total_rounds % workers else 0) for i in range(workers)]
     plan = [x for x in plan if x > 0]
-    print('[gen%d] 开赛 %d 局（%d 进程并行: %s）...'
-          % (gen, total_rounds, len(plan), plan), flush=True)
+    print('[gen%d] 开赛 %d 局（%d 进程 × %d 服务: %s）...'
+          % (gen, total_rounds, len(plan), len(urls), plan), flush=True)
 
     procs, shard_paths = [], []
     sim = str(Path(__file__).resolve().parent / 'evo_sim.py')
@@ -152,7 +205,7 @@ def run_generation(gen, args, profiles, prev_best_fit):
                '--gen', str(gen), '--rounds', str(cnt),
                '--seed', str(args.seed + gen * 1000 + i * 10000),
                '--out', str(shard_out), '--config', str(cfg),
-               '--model-url', args.model_url]
+               '--model-url', urls[i % len(urls)]]
         lf = open(gen_dir / ('shard%d.log' % i), 'w', encoding='utf-8')
         p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT)
         procs.append((p, lf, shard_out))
@@ -205,17 +258,12 @@ def run_generation(gen, args, profiles, prev_best_fit):
         json.dumps(summ, ensure_ascii=False, indent=1), encoding='utf-8')
     summary = summ['summary']
     fit = fitness(summary)
-    alerts = check_red_lines(summary, profiles)
+    alerts = check_red_lines(summary)
     best = max(NAMES, key=lambda n: fit[n])
     record = {'gen': gen, 'fitness': fit, 'summary': summary,
               'profiles': profiles, 'diversity': diversity(profiles),
               'best': best, 'alerts': alerts,
               'elapsed': time.strftime('%H:%M:%S')}
-    # 监督：适应度回退
-    if prev_best_fit is not None and fit[best] < prev_best_fit - 0.25:
-        alerts.append('精英适应度回退 %.2f → %.2f（超 0.25）'
-                      % (prev_best_fit, fit[best]))
-        record['alerts'] = alerts
     return record
 
 
@@ -225,83 +273,100 @@ def main():
     ap.add_argument('--rounds-per-gen', type=int, default=200)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--work', default='/home/sine/mjtrain/evo')
-    ap.add_argument('--model-url', default='http://127.0.0.1:8181/v1/chat/completions')
+    ap.add_argument('--model-url',
+                    default='http://127.0.0.1:8181/v1/chat/completions',
+                    help='逗号分隔多个服务地址，分片轮转分配')
     ap.add_argument('--gen-timeout', type=int, default=3600)
-    ap.add_argument('--start-gen', type=int, default=0,
-                    help='从第几代开始（跳过已完成的代，配合已落盘 summary 续跑）')
-    ap.add_argument('--workers', type=int, default=4,
-                    help='每代并行对局进程数（默认 4，服务已支持并发）')
+    ap.add_argument('--workers', type=int, default=16,
+                    help='每代并行对局进程数')
     args = ap.parse_args()
+    urls = [u.strip() for u in args.model_url.split(',') if u.strip()]
 
     work = Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
     log = work / 'evolution.jsonl'
-    profiles = {k: dict(v) for k, v in SEEDS_CONFIG.items()}
-    prev_best_fit = None
-    prev_good = None
-    sigma = 0.12
-    # 续跑：载入已完成代的 config 与适应度基线
-    if args.start_gen > 0:
-        # 优先用顶层 config（存的是 gen+1 待用参数），否则退回上一代目录
-        top_cfg = work / 'config.json'
-        loaded = None
-        if top_cfg.exists():
-            d = json.loads(top_cfg.read_text(encoding='utf-8'))
-            if d.get('gen', 0) >= args.start_gen:
-                loaded = d.get('profiles')
-        if loaded is None:
-            prev_cfg = work / ('gen%02d' % (args.start_gen - 1)) / 'config.json'
-            if prev_cfg.exists():
-                loaded = json.loads(prev_cfg.read_text(encoding='utf-8')).get('profiles')
-        if loaded:
-            profiles = loaded
-        if log.exists():
-            done = [json.loads(x) for x in log.read_text(encoding='utf-8').splitlines() if x.strip()]
-            if done:
-                last = done[-1]
-                prev_best_fit = last['fitness'][last['best']]
+    arc_path = work / 'archive.jsonl'
+    rng = random.Random(args.seed)
 
-    for gen in range(args.start_gen, args.start_gen + args.generations):
-        rec = run_generation(gen, args, profiles, prev_best_fit)
+    # 冷启动：档案为空则用初始四性格作为第 0 代
+    archive = load_archive(arc_path)
+    sigma_path = work / 'sigma.json'
+    sigma = 0.12
+    if sigma_path.exists():
+        sigma = json.loads(sigma_path.read_text(encoding='utf-8'))['sigma']
+
+    start_gen = len(load_lines(log)) if log.exists() else 0
+    if start_gen:
+        print('续跑：档案 %d 条，从 gen%d 继续' % (len(archive), start_gen), flush=True)
+
+    for gen in range(start_gen, start_gen + args.generations):
+        if archive:
+            profiles = select_generation(archive, rng, sigma)
+        else:
+            profiles = {k: dict(v) for k, v in SEEDS_CONFIG.items()}
+        rec = run_generation(gen, args, profiles, urls)
         if rec is None:
             print('[gen%d] 中止（对局失败）' % gen, flush=True)
             break
         with open(log, 'a', encoding='utf-8') as f:
             f.write(json.dumps(rec, ensure_ascii=False) + '\n')
-        print('[gen%d] 最佳=%s 适应度%.3f 多样性%.3f 告警%d'
+        print('[gen%d] 最佳=%s 适应度%.3f 多样性%.3f 告警%d 档案%d'
               % (gen, rec['best'], rec['fitness'][rec['best']],
-                 rec['diversity'], len(rec['alerts'])), flush=True)
+                 rec['diversity'], len(rec['alerts']), len(archive)), flush=True)
         for a in rec['alerts']:
             print('   ⚠ ' + a, flush=True)
-        # 监督纠偏（分级）：多样性偏低只增变异不回滚；行为红线/适应度回退才回滚
-        div_alerts = [a for a in rec['alerts'] if '多样性' in a and '塌缩' not in a]
-        hard_alerts = [a for a in rec['alerts'] if a not in div_alerts]
-        if hard_alerts:
-            if prev_good is not None:
-                print('   ↩ 硬告警 → 回滚到上一代参数 + 增大变异', flush=True)
-                profiles = copy.deepcopy(prev_good)
-                sigma = min(0.25, sigma * 1.5)
-            else:
-                profiles = {k: dict(v) for k, v in SEEDS_CONFIG.items()}
-                sigma = 0.15
-            prev_good = copy.deepcopy(profiles)
-        elif div_alerts:
-            print('   ↗ 多样性偏低 → 保留精英 + 大幅增变异打散', flush=True)
-            sigma = min(0.30, sigma * 1.8)
-            prev_good = copy.deepcopy(profiles)
-            profiles = evolve_profiles(profiles, rec['fitness'], sigma,
-                                       random.Random(args.seed + gen))
+
+        # 入档：红线策略不入档（坏基因自然淘汰，好基因永久保留）
+        bad = {a.split()[0] for a in rec['alerts'] if a.split()[0] in NAMES}
+        new_recs = []
+        for n in NAMES:
+            if n in bad:
+                continue
+            s = rec['summary'][n]
+            desc = behavior_desc(s)
+            new_recs.append({'id': 'g%d-%s' % (gen, n), 'gen': gen,
+                             'params': rec['profiles'][n], 'fit': rec['fitness'][n],
+                             'desc': desc, 'niche': niche_of(desc),
+                             '_sigma': sigma})
+        # 同生态位且参数近似者去重：保留更高 fit（MAP-Elites 替换规则）
+        added = []
+        for r in new_recs:
+            dup = None
+            for i, old in enumerate(archive):
+                if (tuple(old['niche']) == tuple(r['niche'])
+                        and param_dist(old['params'], r['params']) < 0.05):
+                    dup = i
+                    break
+            if dup is None:
+                archive.append(r)
+                added.append(r)
+            elif r['fit'] > archive[dup]['fit']:
+                r['id'] = archive[dup]['id']   # 沿用 id，加载时后者覆盖前者
+                archive[dup] = r
+                added.append(r)
+        append_archive(arc_path, added)
+
+        # sigma 自适应：档案历史最优是否提升
+        best_fit = max(a['fit'] for a in archive)
+        prev_best = max((a['fit'] for a in archive if a['gen'] < gen),
+                        default=None)
+        if prev_best is not None and best_fit <= prev_best + 0.02:
+            sigma = min(0.30, sigma * 1.15)     # 停滞 → 扩大探索
         else:
-            prev_good = copy.deepcopy(profiles)
-            sigma = max(0.04, sigma * 0.85)
-            profiles = evolve_profiles(profiles, rec['fitness'], sigma,
-                                       random.Random(args.seed + gen))
-        prev_best_fit = rec['fitness'][rec['best']]
-        # 写最新 config（供看板/部署读取）
+            sigma = max(0.04, sigma * 0.9)      # 有提升 → 收敛精修
+        print('   sigma→%.3f 档案最优%.3f 生态位%d/%d'
+              % (sigma, best_fit,
+                 len({tuple(a['niche']) for a in archive}), BINS * BINS), flush=True)
+
         (work / 'config.json').write_text(
-            json.dumps({'gen': gen + 1, 'profiles': profiles},
+            json.dumps({'gen': gen + 1, 'profiles': rec['profiles'],
+                        'best_ever': max(archive, key=lambda a: a['fit'])['params']},
                        ensure_ascii=False, indent=1), encoding='utf-8')
     print('===== 进化完成，轨迹 %s =====' % log, flush=True)
+
+
+def load_lines(path):
+    return [l for l in open(path, encoding='utf-8') if l.strip()]
 
 
 if __name__ == '__main__':
