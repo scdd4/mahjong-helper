@@ -73,6 +73,10 @@ def check_red_lines(summary):
             alerts.append('%s 立直率过低 %.1f%%' % (n, 100 * s['riichi_rate']))
         if s['riichi_rate'] > RED_LINES['riichi_max']:
             alerts.append('%s 立直率过高 %.1f%%' % (n, 100 * s['riichi_rate']))
+        fr = s.get('fallback_rate')
+        if fr is not None and fr > 0.30:
+            alerts.append('%s 模型回退率过高 %.0f%%（服务可能不可达，结果不可信）'
+                          % (n, 100 * fr))
     return alerts
 
 
@@ -214,6 +218,8 @@ def _merge_summaries(summaries):
                             s['summary'][n]['hands'] * s['summary'][n]['win_rate']
                             for s in summaries) / wins) if wins else 0.0
         d['model_calls'] = sum(s['summary'][n].get('model_calls', 0) for s in summaries)
+        d['fallbacks'] = sum(s['summary'][n].get('fallbacks', 0) for s in summaries)
+        d['fallback_rate'] = d['fallbacks'] / max(1, d['model_calls'])
         merged[n] = d
     return merged
 
@@ -291,6 +297,13 @@ def run_generation(gen, args, profiles, urls):
                     fe.write(ep.read_text(encoding='utf-8'))
     summ = {'gen': gen, 'summary': _merge_summaries(summaries),
             'profiles': profiles, 'rounds_done': done}
+    # 硬闸：模型回退率>30% 说明服务不可达、结果全是启发式回退，判整代无效
+    _fb = sum(s['fallbacks'] for s in summ['summary'].values())
+    _cl = sum(s['model_calls'] for s in summ['summary'].values())
+    if _cl and _fb / _cl > 0.30:
+        print('[gen%d] ✗ 模型回退率 %.0f%%，服务不可达，本代作废并中止'
+              % (gen, 100 * _fb / _cl), flush=True)
+        return None
     Path(str(out) + '.summary.json').write_text(
         json.dumps(summ, ensure_ascii=False, indent=1), encoding='utf-8')
     summary = summ['summary']
@@ -415,6 +428,7 @@ def main():
             sigma = min(0.30, sigma * 1.15)     # 停滞 → 扩大探索
         else:
             sigma = max(0.04, sigma * 0.9)      # 有提升 → 收敛精修
+        sigma_path.write_text(json.dumps({'sigma': sigma}), encoding='utf-8')
         print('   sigma→%.3f 档案最优%.3f 生态位%d/%d'
               % (sigma, best_fit,
                  len({tuple(a['niche']) for a in archive}), BINS * BINS), flush=True)

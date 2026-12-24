@@ -855,7 +855,9 @@ def _write_summary(out_path, gen, totals, names, policies):
                       'avg_han': t['han'] / max(1, t['wins']),
                       'avg_place': t.get('places', [2.5]) and
                                    (sum(t['places']) / len(t['places']) if t.get('places') else 2.5),
-                      'model_calls': t['calls']}
+                      'model_calls': t['calls'],
+                      'fallbacks': t['fallbacks'],
+                      'fallback_rate': t['fallbacks'] / max(1, t['calls'])}
     json.dump({'gen': gen, 'summary': summary,
                'profiles': {n: policies[n].params for n in names},
                'rounds_done': sum(totals[n]['hands'] for n in names) // 4},
@@ -888,7 +890,8 @@ def main():
     fh = open(args.out, 'w', encoding='utf-8')
     fe = open(args.out + '.events.jsonl', 'w', encoding='utf-8')
     totals = {n: {'hands': 0, 'wins': 0, 'dealins': 0, 'net': 0,
-                  'riichi': 0, 'melds': 0, 'han': 0, 'calls': 0, 'places': []}
+                  'riichi': 0, 'melds': 0, 'han': 0, 'calls': 0,
+                  'fallbacks': 0, 'places': []}
               for n in names}
     honba, sticks = args.honba, 0
     for r in range(args.rounds):
@@ -909,6 +912,7 @@ def main():
             t['net'] += sc[s] - 25000
             t['places'].append(order.index(s) + 1)
             t['calls'] += policies[name].calls
+            t['fallbacks'] += policies[name].fallbacks
             if s in result.get('riichi_seats', []):
                 t['riichi'] += 1
             if result.get('winner') == s:
