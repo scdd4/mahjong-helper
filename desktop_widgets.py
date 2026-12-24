@@ -6,6 +6,7 @@ from desktop_runtime import log_event
 
 
 MODE_LABELS = {'fast': '快速（只报下一张）', 'jev': 'Jev决策（概率+置信度，推荐）',
+               'mortal': 'Mortal集成（云端优先，离线回落本地）',
                'structured': '结构化（初判+详解）', 'full': '完整分析'}
 
 

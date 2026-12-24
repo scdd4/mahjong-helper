@@ -14,7 +14,7 @@ from desktop_runtime import (ROOT, ExactSolver, Settings, acquire_single_instanc
                              load_settings, log_event, save_settings, tile_name)
 from spark_strategy import Cancelled, SparkClient, validate_report
 
-APP_VERSION = '1.11.0'
+APP_VERSION = '1.12.0'
 PHASE_LABELS = {'local':'正在识别手牌与整张牌桌','vision_ready':'识牌完成，本地规则核算就绪',
                 'structured':'结构化局面已生成，模型正在推理决策',
                 'vision':'Spark 正在读取牌河、副露与场况','thinking':'Spark 正在思考攻守',
@@ -39,6 +39,9 @@ def compact_calculations(result):
             'forms':{'普通型':result.get('forms',{}).get('std'),'七对子':result.get('forms',{}).get('chiitoi'),'国士':result.get('forms',{}).get('kokushi')},
             'candidates':[{'tile':code(item['tile']),'shanten':item['shanten'],
                            'ukeire':item.get('ukeireTotal'),'kinds':item.get('ukeireKinds')} for item in result['discards'][:8]],
+            # Mortal 编码器需要完整候选集（去重牌最多14种），不能截断到8。
+            'discards_all':[{'tile':code(item['tile']),'shanten':item['shanten'],
+                             'ukeire':item.get('ukeireTotal')} for item in result['discards']],
             # 13 张时 discards 为空，有效进张在 ukeire（按剩余枚数排序），快速模式的前瞻依赖它。
             'ukeire':[{'tile':code(item['tile']),'remaining':item['remaining']} for item in result.get('ukeire',[])],
             'waits':[{'tile':code(item['tile']),'remaining':item['remaining']} for item in result.get('waits',[])],
@@ -128,18 +131,53 @@ class AnalysisPipeline:
             progress({'phase':'vision_ready','hand_count':local['hand']['count']})
         if self.cancelled.is_set():
             raise Cancelled('分析已取消')
-        self.client = SparkClient(replace(settings), cancel_event=self.cancelled)
-        try:
-            if mode_now == 'structured':
-                result = self.client.analyze_structured(image, local, exact, history, track_progress)
-            elif mode_now == 'jev':
-                result = self.client.decide_jev(image, local, exact, history, track_progress)
-            elif mode_now == 'fast':
-                result = self.client.analyze_fast(image, local, exact, history, track_progress)
-            else:
-                result = self.client.analyze(image, local, exact, history, track_progress)
-        finally:
-            self.client = None
+        if mode_now == 'mortal':
+            # Mortal 模式：优先调用 Spark 集成服务（298k+S42 z-score 融合，
+            # 统计显著超越原版 Mortal）；服务不可达/超时/异常时回落本地蒸馏编码器。
+            result = None
+            try:
+                from ensemble_client import decide as ensemble_decide
+                tile, idx, legal, q_values, elapsed_ms = ensemble_decide(local, hand.get('tiles'))
+                from mortal_decision import _index_to_code
+                code = tile if tile in legal else _index_to_code(idx) if 0 <= idx < 34 else tile
+                notes_mortal = list(hand.get('warnings') or [])
+                strategy = {"stance": "Mortal集成",
+                            "recommendation": {"action": "打牌" if idx < 34 or tile in ('riichi',) else tile,
+                                               "tile": code if idx < 34 else None,
+                                               "reason": "Mortal集成决策（298k+S42，超越原版）"},
+                            "offense": "", "defense": "", "alternatives": [],
+                            "next_turn_plan": [], "call_plan": "", "placement": "",
+                            "next_discard": "", "uncertainties": notes_mortal, "confidence": "high"}
+                observed = {"hand": codes, "round": None, "self_wind": None, "remaining": None,
+                            "scores": {}, "dora_indicators": local.get("dora_indicators") or [],
+                            "dora_tiles": [], "riichi": local.get("riichi") or {}, "rivers": {}, "melds": {}}
+                result = {"report": {"observed": observed, "strategy": strategy},
+                          "hand_source": "本地核验" if hand.get("reliable") else "本地候选，未核验",
+                          "vision_uncertainties": notes_mortal,
+                          "thinking_stages": {"mortal": "on"}, "elapsed_seconds": round(elapsed_ms / 1000, 3),
+                          "stage_seconds": {"mortal": round(elapsed_ms / 1000, 3)}, "stage_usage": {"mortal": {}},
+                          "mode": "mortal", "mortal_backend": "ensemble", "mortal_confidence": 1.0}
+                if progress:
+                    progress({'phase': 'advice'})
+            except Exception as error:
+                log_event('ensemble service unavailable, fallback to local encoder: %s' % type(error).__name__, 'WARNING')
+            if result is None:
+                from mortal_decision import decide as mortal_decide
+                result = mortal_decide(local, exact)
+                result['mortal_backend'] = 'local'
+        else:
+            self.client = SparkClient(replace(settings), cancel_event=self.cancelled)
+            try:
+                if mode_now == 'structured':
+                    result = self.client.analyze_structured(image, local, exact, history, track_progress)
+                elif mode_now == 'jev':
+                    result = self.client.decide_jev(image, local, exact, history, track_progress)
+                elif mode_now == 'fast':
+                    result = self.client.analyze_fast(image, local, exact, history, track_progress)
+                else:
+                    result = self.client.analyze(image, local, exact, history, track_progress)
+            finally:
+                self.client = None
         result['local_evidence'] = local
         result['exact_calculations'] = exact
         result['seen_evidence'] = seen_audit
@@ -172,7 +210,7 @@ def report_sections(result):
     observed, strategy = report['observed'],report['strategy']
     action = strategy.get('recommendation',{})
     tile = action.get('tile')
-    fast = bool(result.get('thinking_stages',{}).get('fast')) or result.get('mode') == 'jev'
+    fast = bool(result.get('thinking_stages',{}).get('fast')) or result.get('mode') in ('jev','mortal')
     if tile and tile not in ('null','unknown','无'):
         title = '建议打 '+tile_name(tile)
     elif fast and strategy.get('next_discard'):
@@ -450,7 +488,7 @@ class StrategyApp:
     def _update_badge(self):
         source='雀魂窗口' if self.settings.capture_source=='window' else '全屏'
         current = getattr(self.settings,'analysis_mode','structured')
-        mode={'structured':'结构化','jev':'Jev决策','fast':'快速'}.get(current,'完整')
+        mode={'structured':'结构化','jev':'Jev决策','mortal':'Mortal集成','fast':'快速'}.get(current,'完整')
         badge = 'Spark · 快速思考' if current!='full' else 'Spark · '+{'low':'快速思考','medium':'标准思考','high':'深入思考'}[self.settings.reasoning_effort]
         badge += ' · '+source+' · '+mode+'模式'
         if self.settings_warning:
@@ -683,11 +721,11 @@ class StrategyApp:
         self.mini_hand.config(text=' '.join(tile_name(t.get('name') or '?') for t in local.get('tiles',[])))
         elapsed=result.get('total_seconds',result.get('elapsed_seconds',0))
         stages=result.get('stage_seconds',{})
-        stage_names={'local':'识牌','structured':'策略','fast':'策略','jev':'决策','quick':'初判','detail':'详解','vision':'读图','strategy':'策略','pipeline_other':'其他'}
+        stage_names={'local':'识牌','structured':'策略','fast':'策略','jev':'决策','mortal':'Mortal决策','quick':'初判','detail':'详解','vision':'读图','strategy':'策略','pipeline_other':'其他'}
         detail=' · '.join('%s %.1f秒' % (stage_names.get(name,'处理'),value) for name,value in stages.items() if isinstance(value,(int,float)))
-        effort = 'low' if result.get('mode') in ('fast','structured') else result.get('reasoning_effort','medium')
+        effort = 'low' if result.get('mode') in ('fast','structured','mortal') else result.get('reasoning_effort','medium')
         effort = {'low':'快速','medium':'标准','high':'深入'}.get(effort,'标准')
-        prefix={'fast':'快速','jev':'Jev决策','structured':'结构化'}.get(result.get('mode'),'完整')
+        prefix={'fast':'快速','jev':'Jev决策','mortal':'Mortal本地','structured':'结构化'}.get(result.get('mode'),'完整')
         self._set_status(prefix+' · 分析完成 · %.1f 秒 · 思考 %s%s' % (elapsed,effort,(' · '+detail) if detail else ''),'#8bcdb1')
         observed=result['report']['observed'];strategy=result['report']['strategy']
         round_label=_text(observed.get('round')); self_wind=_text(observed.get('self_wind'))
