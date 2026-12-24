@@ -32,3 +32,15 @@ _dev/benchmark/results-*.json
 _dev/tunnel.log
 
 _dev/*.bak-*
+
+# === v1.12.0 推送：排除大体积中转产物与冗余备份 ===
+# 服务器中转暂存目录（Rust 工具链 + mortal_298k.pth 130M，共 462M）
+_dev/_stage_a/
+# 本地编码器训练数据（7M，可由脚本重新生成）
+_dev/data_mortal_local.npz
+# 冗余权重备份（生产使用 model_mortal_np.npz）
+model_mortal_np_v1_bak.npz
+model_mortal_np_v2.npz
+_dev/model_mortal_np.npz
+# base64 中转产物（scp 不可用时的文本通道）
+_dev/*_b64.txt
